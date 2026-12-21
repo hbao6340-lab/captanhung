@@ -171,35 +171,60 @@ export default function EventPage({ params }: { params: Promise<{ code: string }
 }
 
 function AttendingState({ reference, attendance, event, setStage }: { reference: string | null; attendance: { status: string; checkin_at: string | null; checkout_at: string | null } | null; event: EventConfig | null; setStage: (stage: Stage) => void }) {
+  const hasCheckedIn = attendance?.checkin_at ? true : false;
+
   return (
     <div className="text-center py-10">
-      <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-        <span className="text-2xl">✅</span>
-      </div>
-      <h3 className="text-lg font-bold text-gray-900 mb-2">Đã điểm danh vào</h3>
-      <p className="text-gray-600 mb-6">Bạn đang trong trạng thái đã điểm danh vào. Mã tham chiếu: <span className="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{reference}</span></p>
-      {attendance?.checkin_at && (
-        <div className="text-sm text-gray-500 mb-6">Đã điểm danh vào lúc {new Date(attendance.checkin_at).toLocaleString("vi-VN")}</div>
-      )}
-      {event?.checkoutStartAt && event?.checkoutEndAt && (
-        <div className="mb-6">
-          <p className="text-sm text-gray-600">Thời gian điểm danh ra: {new Date(event.checkoutStartAt).toLocaleString("vi-VN")} – {new Date(event.checkoutEndAt).toLocaleString("vi-VN")}</p>
+      {hasCheckedIn ? (
+        <div>
+          <h3 className="text-lg font-bold text-gray-900 mb-2">Đã điểm danh vào</h3>
+          <p className="text-gray-600 mb-6">Bạn đang trong trạng thái đã điểm danh vào. Mã tham chiếu: <span className="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{reference}</span></p>
+          {attendance?.checkin_at && (
+            <div className="text-sm text-gray-500 mb-6">Đã điểm danh vào lúc {new Date(attendance.checkin_at).toLocaleString("vi-VN")}</div>
+          )}
+          {event?.checkoutStartAt && event?.checkoutEndAt && (
+            <div className="mb-6">
+              <p className="text-sm text-gray-600">Thời gian điểm danh ra: {new Date(event.checkoutStartAt).toLocaleString("vi-VN")} – {new Date(event.checkoutEndAt).toLocaleString("vi-VN")}</p>
+              <button
+                onClick={() => setStage("checkout-gps")}
+                disabled={new Date() < new Date(event.checkoutStartAt) || new Date() > new Date(event.checkoutEndAt)}
+                className="w-full rounded-lg bg-green-600 px-4 py-3 text-white font-semibold hover:bg-green-700 focus:outline-none disabled:opacity-50"
+              >
+                {new Date() < new Date(event.checkoutStartAt) ? "Chưa đến giờ điểm danh ra" : new Date() > new Date(event.checkoutEndAt) ? "Đã hết giờ điểm danh ra" : "Điểm danh ra"}
+              </button>
+            </div>
+          )}
           <button
-            onClick={() => setStage("checkout-gps")}
-            disabled={new Date() < new Date(event.checkoutStartAt) || new Date() > new Date(event.checkoutEndAt)}
-            className="w-full rounded-lg bg-green-600 px-4 py-3 text-white font-semibold hover:bg-green-700 focus:outline-none disabled:opacity-50"
+            onClick={() => {}}
+            className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 focus:outline-none"
+            disabled
           >
-            {new Date() < new Date(event.checkoutStartAt) ? "Chưa đến giờ điểm danh ra" : new Date() > new Date(event.checkoutEndAt) ? "Đã hết giờ điểm danh ra" : "Điểm danh ra"}
+            Điểm danh ra (mở vào giờ điểm danh ra)
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <h3 className="text-lg font-bold text-gray-900 mb-2">Chưa điểm danh vào</h3>
+          <p className="text-gray-600 mb-6">Bạn chưa điểm danh vào. Vui lòng xác thực vị trí GPS để tiếp tục.</p>
+          <div className="mb-6">
+            <p className="text-sm text-gray-600">Thời gian điểm danh vào: {new Date(event.checkinStartAt).toLocaleString("vi-VN")} – {new Date(event.checkinEndAt).toLocaleString("vi-VN")}</p>
+            <button
+              onClick={() => setStage("checkin-gps")}
+              disabled={new Date() < new Date(event.checkinStartAt) || new Date() > new Date(event.checkinEndAt)}
+              className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 focus:outline-none disabled:opacity-50"
+            >
+              {new Date() < new Date(event.checkinStartAt) ? "Chưa đến giờ điểm danh vào" : new Date() > new Date(event.checkinEndAt) ? "Đã hết giờ điểm danh vào" : "Điểm danh vào"}
+            </button>
+          </div>
+          <button
+            onClick={() => {}}
+            className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 focus:outline-none"
+            disabled
+          >
+            Điểm danh vào (mở vào giờ điểm danh vào)
           </button>
         </div>
       )}
-      <button
-        onClick={() => {}}
-        className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 focus:outline-none"
-        disabled
-      >
-        Điểm danh ra (mở vào giờ điểm danh ra)
-      </button>
     </div>
   );
 }
