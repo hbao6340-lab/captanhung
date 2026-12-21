@@ -110,7 +110,7 @@ export default function Home({ searchParams }: { searchParams?: { [key: string]:
               Điểm danh xác thực GPS
             </span>
 
-            <h1 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-[2.75rem]">
+            <h1 className="mt-5 text-3xl font-bold tracking-[0.12em] text-slate-200 sm:text-4xl lg:text-[2.75rem]">
               Sự kiện đang mở{" "}
               <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent">
                 điểm danh
