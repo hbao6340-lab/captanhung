@@ -207,13 +207,13 @@ function AttendingState({ reference, attendance, event, setStage }: { reference:
           <h3 className="text-lg font-bold text-gray-900 mb-2">Chưa điểm danh vào</h3>
           <p className="text-gray-600 mb-6">Bạn chưa điểm danh vào. Vui lòng xác thực vị trí GPS để tiếp tục.</p>
           <div className="mb-6">
-            <p className="text-sm text-gray-600">Thời gian điểm danh vào: {new Date(event.checkinStartAt).toLocaleString("vi-VN")} – {new Date(event.checkinEndAt).toLocaleString("vi-VN")}</p>
+            <p className="text-sm text-gray-600">Thời gian điểm danh vào: {event?.checkinStartAt ? new Date(event.checkinStartAt).toLocaleString("vi-VN") : ""} – {event?.checkinEndAt ? new Date(event.checkinEndAt).toLocaleString("vi-VN") : ""}</p>
             <button
               onClick={() => setStage("checkin-gps")}
-              disabled={new Date() < new Date(event.checkinStartAt) || new Date() > new Date(event.checkinEndAt)}
+              disabled={event && (new Date() < new Date(event.checkinStartAt) || new Date() > new Date(event.checkinEndAt))}
               className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 focus:outline-none disabled:opacity-50"
             >
-              {new Date() < new Date(event.checkinStartAt) ? "Chưa đến giờ điểm danh vào" : new Date() > new Date(event.checkinEndAt) ? "Đã hết giờ điểm danh vào" : "Điểm danh vào"}
+              {event && (new Date() < new Date(event.checkinStartAt) ? "Chưa đến giờ điểm danh vào" : new Date() > new Date(event.checkinEndAt) ? "Đã hết giờ điểm danh vào" : "Điểm danh vào")}
             </button>
           </div>
           <button
