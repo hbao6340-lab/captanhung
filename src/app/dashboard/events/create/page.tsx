@@ -44,6 +44,13 @@ export default function CreateEventPage() {
       : `${local}:00${tzOffset}`;
   }
 
+  function handleBrowse() {
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    if (input) {
+      input.click();
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -180,7 +187,7 @@ export default function CreateEventPage() {
           </div>
           <div className="space-y-3">
             <label className="text-sm font-medium text-gray-900">Hình ảnhbanner</label>
-            <div className="border rounded-md border-gray-300 p-4 cursor-pointer hover:border-cyan-500 transition-colors min-h-[200px] flex items-center justify-center relative">
+            <div className="border rounded-md border-gray-300 p-4 cursor-pointer hover:border-cyan-500 transition-colors min-h-[200px] flex items-center justify-center relative" onClick={handleBrowse}>
               {form.bannerImage ? (
                 <div>
                   <img
@@ -220,8 +227,8 @@ export default function CreateEventPage() {
                       const file = e.target.files?.[0];
                       if (file) {
                         const reader = new FileReader();
-                        reader.onload = (readerEvent: any) => {
-                          setForm({...form, bannerImage: readerEvent.target!.result as string});
+                        reader.onload = (e: any) => {
+                          setForm({...form, bannerImage: e.target!.result as string});
                         };
                         reader.readAsDataURL(file);
                       }
