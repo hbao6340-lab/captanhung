@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { withHandler, json, validateBody, logAudit } from "@/app/api/_lib/route-helper";
 import { updateEventSchema } from "@/app/api/_lib/schemas";
 import { requireAuth } from "@/lib/auth";
-import { getEventById, updateEvent as repoUpdateEvent, listCustomFields, createCustomFields, createAuditLog } from "@/db/repository";
+import { getEventById, updateEvent as repoUpdateEvent, listCustomFields, createCustomFields, createAuditLog, deleteEvent as repoDeleteEvent } from "@/db/repository";
 import { hash } from "argon2";
 
 const getEvent = withHandler(
@@ -68,5 +68,34 @@ const updateEventHandler = withHandler(
   { requireAuth: true }
 );
 
+/**
+ * Permanently delete an event. Restricted to already-archived events so a
+ * single click cannot destroy live attendance data. Related attendance
+ * records/custom fields/evidence rows are removed by ON DELETE CASCADE.
+ */
+const deleteEventHandler = withHandler(
+  async (req: NextRequest, { params }: any) => {
+    const user = await requireAuth();
+    const { id } = await params;
+    const existing = await getEventById(id);
+    if (!existing) return json({ error: "Event not found" }, 404);
+    if (existing.status !== "CANCELLED") {
+      return json({ error: "Archive the event before deleting it permanently." }, 409);
+    }
+
+    await repoDeleteEvent(id);
+    await createAuditLog({
+      actorUserId: user.id,
+      action: "EVENT_DELETE",
+      entityType: "Event",
+      entityId: id,
+      oldValues: existing,
+    });
+    return json({ deleted: true });
+  },
+  { requireAuth: true }
+);
+
 export const GET = getEvent;
 export const PATCH = updateEventHandler;
+export const DELETE = deleteEventHandler;

@@ -31,9 +31,14 @@ const listEventsHandler = withHandler(
       status: searchParams.get("status") ?? undefined,
     });
 
+    // Unless a status filter is explicitly requested, hide archived events
+    // (stored as CANCELLED so no schema migration is required).
+    const excludeStatuses = parsed.status ? undefined : ["CANCELLED"];
+    const filter = { search: parsed.search, status: parsed.status, excludeStatuses };
+
     const [events, total] = await Promise.all([
-      repoListEvents({ search: parsed.search, status: parsed.status, limit: parsed.pageSize, offset: (parsed.page - 1) * parsed.pageSize }),
-      countEvents({ search: parsed.search, status: parsed.status }),
+      repoListEvents({ ...filter, limit: parsed.pageSize, offset: (parsed.page - 1) * parsed.pageSize }),
+      countEvents(filter),
     ]);
 
     // Enrich each event with its attendance record count so the client can

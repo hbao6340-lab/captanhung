@@ -57,7 +57,9 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         <div>
           <Link href="/dashboard/events" className="text-sm text-gray-600 hover:underline mb-2 block">&larr; Back to events</Link>
           <h2 className="text-2xl font-bold text-gray-900">{event.event.title}</h2>
-          <p className="text-gray-600 mt-1">{event.event.event_code} &mdash; {event.event.status}</p>
+          <p className="text-gray-600 mt-1">
+            {event.event.eventCode} &mdash; {event.event.status === "CANCELLED" ? "ARCHIVED" : event.event.status}
+          </p>
         </div>
         <Link href="/dashboard/attendance" className="rounded-lg bg-indigo-600 px-4 py-2.5 text-white font-semibold hover:bg-indigo-700">Full attendance table</Link>
       </div>

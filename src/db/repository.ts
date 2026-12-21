@@ -1,4 +1,4 @@
-import { eq, and, or, ilike, count as countRows, desc, asc, sql, inArray } from "drizzle-orm";
+import { eq, and, or, ilike, count as countRows, desc, asc, sql, inArray, notInArray } from "drizzle-orm";
 import { getDb } from "./index";
 import * as schema from "./schema";
 
@@ -165,10 +165,12 @@ interface EventFilter {
   search?: string;
   status?: string;
   statuses?: string[];
+  excludeStatuses?: string[];
   limit?: number;
   offset?: number;
 }
-export async function listEvents({ search, status, statuses, limit = 50, offset = 0 }: EventFilter) {
+
+function eventFilters({ search, status, statuses, excludeStatuses }: EventFilter) {
   const conditions: any[] = [];
   if (search) {
     conditions.push(
@@ -184,35 +186,31 @@ export async function listEvents({ search, status, statuses, limit = 50, offset 
   } else if (status) {
     conditions.push(eqEnum(schema.events.status, status));
   }
-  const where = and(...conditions);
+  if (excludeStatuses && excludeStatuses.length) {
+    conditions.push(notInArray(schema.events.status, excludeStatuses as any));
+  }
+  return conditions;
+}
+
+export async function listEvents(filter: EventFilter) {
+  const { limit = 50, offset = 0 } = filter;
   return getDbInst()
     .select()
     .from(schema.events)
-    .where(where)
+    .where(and(...eventFilters(filter)))
     .orderBy(desc(schema.events.createdAt))
     .limit(limit)
     .offset(offset);
 }
 
-export async function countEvents({ search, status, statuses }: EventFilter) {
-  const conditions: any[] = [];
-  if (search) {
-    conditions.push(
-      or(
-        ilike(schema.events.title, `%${search}%`),
-        ilike(schema.events.eventCode, `%${search}%`),
-        ilike(schema.events.venueName, `%${search}%`)
-      )
-    );
-  }
-  if (statuses && statuses.length) {
-    conditions.push(or(...statuses.map((s) => eqEnum(schema.events.status, s))));
-  } else if (status) {
-    conditions.push(eqEnum(schema.events.status, status));
-  }
-  const where = and(...conditions);
-  const [{ count }] = await getDbInst().select({ count: countRows() }).from(schema.events).where(where);
+export async function countEvents(filter: EventFilter) {
+  const [{ count }] = await getDbInst().select({ count: countRows() }).from(schema.events).where(and(...eventFilters(filter)));
   return Number(count);
+}
+
+export async function deleteEvent(id: string) {
+  const [row] = await getDbInst().delete(schema.events).where(eq(schema.events.id, id)).returning();
+  return row ?? null;
 }
 
 export async function createEvent(data: Record<string, any>) {

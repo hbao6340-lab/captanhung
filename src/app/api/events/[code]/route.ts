@@ -8,7 +8,8 @@ const getEvent = withHandler(async (req: NextRequest, { params }: any) => {
   eventCodeSchema.parse({ code });
 
   const event = await getEventByCode(code);
-  if (!event) return json({ error: "Event not found" }, 404);
+  // Archived (CANCELLED) events are removed from public access.
+  if (!event || event.status === "CANCELLED") return json({ error: "Event not found" }, 404);
 
   const customFields = await listCustomFields(event.id);
 
