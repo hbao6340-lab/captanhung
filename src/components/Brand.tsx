@@ -8,21 +8,18 @@ type BrandProps = {
 
 /**
  * Shared brand lockup: both agency logos grouped on the left, followed by
- * a two-tier wordmark. Used on the public portal, dashboard header and login.
+ * the one-line agency title and the system subtitle.
+ * Used on the public portal, dashboard header and login screen.
  */
 export default function Brand({ href = "/", theme = "dark", compact = false }: BrandProps) {
   const dark = theme === "dark";
 
-  const logoClass = compact ? "h-7 w-auto sm:h-10" : "h-9 w-auto sm:h-11 md:h-12";
-  const kickerClass = compact
-    ? "text-[7px] sm:text-[9px]"
-    : "text-[8px] sm:text-[10px] md:text-[11px]";
+  const logoClass = compact ? "h-6 w-auto sm:h-9" : "h-7 w-auto sm:h-11 md:h-12";
   const titleClass = compact
-    ? "text-[13px] sm:text-lg"
-    : "text-base sm:text-xl md:text-2xl";
+    ? "text-[10px] sm:text-base md:text-lg tracking-[0.04em] sm:tracking-[0.06em]"
+    : "text-[10.5px] sm:text-lg md:text-xl tracking-[0.04em] sm:tracking-[0.07em]";
   const lineClass = compact ? "text-[6px] sm:text-[8px]" : "text-[7px] sm:text-[9px] md:text-[10px]";
 
-  const kickerColor = dark ? "text-amber-300/90" : "text-amber-700";
   const titleColor = dark ? "text-white" : "text-slate-900";
   const subColor = dark ? "text-cyan-300/80" : "text-cyan-700";
 
@@ -56,16 +53,11 @@ export default function Brand({ href = "/", theme = "dark", compact = false }: B
         }`}
       />
 
-      <span className="flex min-w-0 flex-col leading-none">
+      <span className="flex min-w-0 flex-col justify-center leading-none">
         <span
-          className={`${kickerClass} whitespace-nowrap font-semibold uppercase tracking-[0.2em] ${kickerColor}`}
+          className={`${titleClass} whitespace-nowrap font-black uppercase ${titleColor}`}
         >
-          Công an phường
-        </span>
-        <span
-          className={`${titleClass} mt-1 whitespace-nowrap font-black uppercase tracking-[0.06em] ${titleColor}`}
-        >
-          Tân Hưng
+          Công an phường Tân Hưng
         </span>
         <span
           className={`${lineClass} mt-1.5 whitespace-nowrap font-medium uppercase tracking-[0.08em] ${subColor}`}
