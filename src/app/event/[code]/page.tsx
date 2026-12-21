@@ -268,8 +268,12 @@ export default function EventPage({ params }: { params: Promise<{ code: string }
       const data = await res.json();
       if (!res.ok) {
         setStageStatus("error");
-        setStageMessage(data.error || "Check-in failed");
-        if (data.details) setStageMessage(data.error + "\n" + Object.values(data.details).flat().join("; "));
+        const detailText = Array.isArray(data.details)
+          ? data.details.filter(Boolean).join(" ")
+          : data.details && typeof data.details === "object"
+            ? Object.values(data.details).flat().filter(Boolean).join(" ")
+            : "";
+        setStageMessage(detailText ? `${data.error || "Check-in failed"}: ${detailText}` : data.error || "Check-in failed");
         setGps(null);
         setStage("checkin-gps");
         return;
@@ -463,7 +467,7 @@ function CheckinConfirm({ event, formData, gps, onSubmit, onRetake, submitting }
       <div className="mt-6">
         <button
           type="button"
-          disabled={!gps || submitting}
+          disabled={!gps || submitting || accuracyTooLow}
           onClick={onSubmit}
           className="w-full rounded-lg bg-green-600 px-4 py-3 text-white font-semibold hover:bg-green-700 focus:outline-none disabled:opacity-50"
         >

@@ -7,7 +7,6 @@ import {
   countAttendanceByEventPhone,
   getAttendanceByIdempotencyKey,
   createAttendanceRecord,
-  createVerificationLog,
   createAccessLog,
   createAuditLog,
 } from "@/db/repository";
@@ -107,7 +106,21 @@ const handler = withHandler(
     const verificationStatus = gpsErrors.length === 0 ? "PASSED" : "FAILED";
 
     if (verificationStatus === "FAILED") {
-      await createVerificationLog({ attendance_record_id: "00000000-0000-0000-0000-000000000000", stage: "CHECK_IN", latitude, longitude, accuracy, calculated_distance: distanceMeters, geofence_result: geofenceResult !== "FAILED", verification_result: verificationStatus, failure_reason: gpsErrors.join("; ") });
+      // No attendance record exists yet, so we cannot write a verification log
+      // (it has a foreign key to attendance_records). Record the failed attempt
+      // in the audit log and return a normal 400 with the GPS failure reasons.
+      await logAudit({
+        action: "ATTENDANCE_CHECK_IN_FAILED",
+        entityType: "Event",
+        entityId: event.id,
+        newValues: {
+          participantPhone: participant_phone,
+          reasons: gpsErrors,
+          accuracy,
+          geofence: geofenceResult,
+          distanceMeters,
+        },
+      });
       return json({ error: "GPS verification failed", details: gpsErrors, verification: { status: "FAILED", geofence: geofenceResult, distanceMeters, accuracy } }, 400);
     }
 
