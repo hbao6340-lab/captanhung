@@ -180,8 +180,56 @@ export default function CreateEventPage() {
           </div>
           <div className="space-y-3">
             <label className="text-sm font-medium text-gray-900">Hình ảnhbanner</label>
-            <input type="text" value={form.bannerImage} onChange={e => setForm({...form, bannerImage: e.target.value})} className="rounded-md border border-gray-300 px-3 py-2 text-gray-900" />
-            <p className="text-xs text-gray-500">URL ảnh banner (để hiển thị trên card sự kiện)</p>
+            <div className="border rounded-md border-gray-300 p-4 cursor-pointer hover:border-cyan-500 transition-colors min-h-[200px] flex items-center justify-center relative">
+              {form.bannerImage ? (
+                <div>
+                  <img
+                    src={form.bannerImage}
+                    alt="Banner preview"
+                    className="max-w-full max-h-full object-contain border"
+                  />
+                  <p className="mt-2 text-xs text-gray-500">URL hiện tại</p>
+                  <button
+                    type="button"
+                    className="absolute top-2 right-2 text-xs text-red-600 hover:text-red-800"
+                    onClick={() => setForm({...form, bannerImage: ""})}
+                  >
+                    Xóa
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  <svg
+                    className="h-24 w-24 text-gray-400"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M13 7H5a2 2 0 01-2-2V5a2 2 0 012-2h6a2 2 0 012 2v2M13 7v4" />
+                  </svg>
+                  <p className="mt-2 text-xs text-gray-500">Kéo và thả ảnh banner ở đây</p>
+                  <p className="mt-1 text-xs text-gray-500">Hoặc <span className="underline cursor-pointer">chọn file</span></p>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (readerEvent: any) => {
+                          setForm({...form, bannerImage: readerEvent.target!.result as string});
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </div>
         <button type="submit" disabled={loading} className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 disabled:opacity-60">
