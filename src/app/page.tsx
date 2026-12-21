@@ -8,14 +8,14 @@ import { getJson } from "@/lib/api";
 
 type Event = {
   id: string;
-  event_code: string;
+  eventCode: string;
   title: string;
   description: string | null;
-  banner_image: string | null;
-  venue_name: string | null;
-  venue_address: string | null;
-  checkin_start_at: string;
-  checkin_end_at: string;
+  bannerImage: string | null;
+  venueName: string | null;
+  venueAddress: string | null;
+  checkinStartAt: string;
+  checkinEndAt: string;
   status: string;
   _count?: { attendance_records: number };
 };
@@ -150,7 +150,7 @@ function EventCard({ event }: { event: Event }) {
         : event.status === "CLOSED"
           ? "Closed"
           : event.status;
-  const starts = new Date(event.checkin_start_at).toLocaleString([], {
+  const starts = new Date(event.checkinStartAt).toLocaleString([], {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -159,10 +159,10 @@ function EventCard({ event }: { event: Event }) {
   });
 
   return (
-    <Link href={`/event/${event.event_code}`} className="group block bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition">
+    <Link href={`/event/${encodeURIComponent(event.eventCode)}`} className="group block bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition">
       <div className="h-40 bg-gray-100 relative">
-        {event.banner_image ? (
-          <img src={event.banner_image} alt="" className="w-full h-full object-cover" />
+        {event.bannerImage ? (
+          <img src={event.bannerImage} alt="" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
             Event banner
@@ -179,7 +179,7 @@ function EventCard({ event }: { event: Event }) {
         <p className="text-gray-600 text-sm line-clamp-2 mt-2">{event.description ?? ""}</p>
         <div className="mt-3 flex flex-col gap-1 text-xs text-gray-500">
           <div className="flex items-center gap-1">
-            <span className="w-5 text-gray-400">📍</span> {event.venue_name ?? "Venue TBD"}
+            <span className="w-5 text-gray-400">📍</span> {event.venueName ?? "Venue TBD"}
           </div>
           <div className="flex items-center gap-1">
             <span className="w-5 text-gray-400">🕐</span> {starts}
