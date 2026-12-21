@@ -16,11 +16,11 @@ export default function Brand({ href = "/", theme = "dark", compact = false }: B
 
   const logoClass = compact ? "h-6 w-auto sm:h-9" : "h-7 w-auto sm:h-11 md:h-12";
   const titleClass = compact
-    ? "text-[10px] sm:text-base md:text-lg tracking-[0.04em] sm:tracking-[0.06em]"
-    : "text-[10.5px] sm:text-lg md:text-xl tracking-[0.04em] sm:tracking-[0.07em]";
-  const lineClass = compact ? "text-[6px] sm:text-[8px]" : "text-[7px] sm:text-[9px] md:text-[10px]";
+    ? "text-[9px] sm:text-[11px] tracking-[0.08em] sm:tracking-[0.12em]"
+    : "text-[10px] sm:text-[11px] tracking-[0.08em] sm:tracking-[0.12em]";
+  const lineClass = compact ? "text-[6px] sm:text-[8px]" : "text-[7px] sm:text-[8px] md:text-[9px]";
 
-  const titleColor = dark ? "text-white" : "text-slate-900";
+  const titleColor = dark ? "text-slate-200" : "text-slate-900";
   const subColor = dark ? "text-cyan-300/80" : "text-cyan-700";
 
   return (
@@ -55,9 +55,9 @@ export default function Brand({ href = "/", theme = "dark", compact = false }: B
 
       <span className="flex min-w-0 flex-col justify-center leading-none">
         <span
-          className={`${titleClass} whitespace-nowrap font-black uppercase ${titleColor}`}
+          className={`${titleClass} whitespace-nowrap font-bold uppercase ${titleColor}`}
         >
-          Công an phường Tân Hưng
+          CÔNG AN PHƯỜNG TÂN HƯNG
         </span>
         <span
           className={`${lineClass} mt-1.5 whitespace-nowrap font-medium uppercase tracking-[0.08em] ${subColor}`}
