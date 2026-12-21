@@ -24,3 +24,13 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Electric-grid backdrop used by the public portal and brand panels */
+.digital-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.28) 1px, transparent 1px);
+  background-size: 54px 54px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 78%);
+}

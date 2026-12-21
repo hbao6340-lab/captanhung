@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getCurrentUser } from "@/lib/auth";
+import Brand from "@/components/Brand";
 import LogoutButton from "@/components/LogoutButton";
 import MobileNav from "@/components/MobileNav";
 import MobileTabs from "@/components/MobileTabs";
@@ -28,9 +29,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <div className="flex flex-col h-full bg-gray-50">
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-          <Link href="/dashboard" className="font-bold text-xl text-indigo-700">
-            CAPTANHUNG Admin
-          </Link>
+          <Brand href="/dashboard" theme="light" compact />
           <div className="flex items-center gap-3">
             {/* Mobile hamburger + slide-out drawer (client component) */}
             <MobileNav user={user} />

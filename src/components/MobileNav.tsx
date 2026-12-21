@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Brand from "@/components/Brand";
 import LogoutButton from "@/components/LogoutButton";
 
 const NAV: { label: string; href: string }[] = [
@@ -61,9 +62,7 @@ export default function MobileNav({
         />
         <aside className="relative w-full max-w-xs bg-white border-l border-gray-200 flex flex-col h-full shadow-xl">
           <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-            <Link href="/dashboard" className="font-bold text-xl text-indigo-700">
-              CAPTANHUNG Admin
-            </Link>
+            <Brand href="/dashboard" theme="light" compact />
             <button
               onClick={() => setOpen(false)}
               aria-label="Close menu"
