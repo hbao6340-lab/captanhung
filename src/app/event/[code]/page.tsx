@@ -1,41 +1,42 @@
 "use client";
 
-import { getJson } from "@/lib/api";
 import { notFound } from "next/navigation";
-import { useEffect, useState, useCallback, useRef, use } from "react";
+import { useEffect, useState, use } from "react";
+
+type CustomField = {
+  id: string;
+  fieldName: string;
+  fieldType: string;
+  required: boolean;
+  options: string | null;
+  sortOrder: number;
+};
 
 type EventConfig = {
   id: string;
-  event_code: string;
+  eventCode: string;
   title: string;
   description: string | null;
-  venue_name: string | null;
-  venue_address: string | null;
+  venueName: string | null;
+  venueAddress: string | null;
   latitude: number | null;
   longitude: number | null;
-  geofence_radius_meters: number;
-  checkin_start_at: string;
-  checkin_end_at: string;
-  checkout_start_at: string | null;
-  checkout_end_at: string | null;
+  geofenceRadiusMeters: number;
+  checkinStartAt: string;
+  checkinEndAt: string;
+  checkoutStartAt: string | null;
+  checkoutEndAt: string | null;
   timezone: string;
   status: string;
-  access_type: string;
-  require_gps_checkin: boolean;
-  require_gps_checkout: boolean;
-  gps_accuracy_threshold_meters: number;
-  require_geofence: boolean;
-  require_checkout_evidence: string;
-  allow_multiple_attendance: boolean;
-  max_attendance: number | null;
-  custom_fields: Array<{
-    id: string;
-    field_name: string;
-    field_type: string;
-    required: boolean;
-    options: string | null;
-    sort_order: number;
-  }>;
+  accessType: string;
+  requireGpsCheckin: boolean;
+  requireGpsCheckout: boolean;
+  gpsAccuracyThresholdMeters: number;
+  requireGeofence: boolean;
+  requireCheckoutEvidence: string;
+  allowMultipleAttendance: boolean;
+  maxAttendance: number | null;
+  custom_fields: CustomField[];
 };
 
 type Stage =
@@ -85,8 +86,8 @@ export default function EventPage({ params }: { params: Promise<{ code: string }
             const ar = await fetch(`/api/attendance/${encodeURIComponent(storedRef)}`, { cache: "no-store" });
             if (ar.ok) {
               const rec = (await ar.json()).record;
-              setAttendance({ status: rec.attendance_status, checkin_at: rec.checkin_at, checkout_at: rec.checkout_at });
-              setStage(rec.attendance_status === "COMPLETED" ? "complete" : rec.attendance_status === "CHECKED_IN" ? "attending" : "info");
+              setAttendance({ status: rec.attendanceStatus, checkin_at: rec.checkinAt, checkout_at: rec.checkoutAt });
+              setStage(rec.attendanceStatus === "COMPLETED" ? "complete" : rec.attendanceStatus === "CHECKED_IN" ? "attending" : "info");
             }
           } catch { /* ignore */ }
         }
@@ -129,9 +130,6 @@ export default function EventPage({ params }: { params: Promise<{ code: string }
     );
   }
 
-  const canCheckIn = stage === "checkin-gps" || stage === "checkin-confirm";
-  const canCheckout = stage === "checkout-gps" || stage === "checkout-photo";
-
   return (
     <div className="min-h-screen bg-[#f3f4f6]">
       <header className="bg-white border-b border-gray-200">
@@ -148,10 +146,10 @@ export default function EventPage({ params }: { params: Promise<{ code: string }
           <h2 className="text-xl font-bold text-gray-900 mb-1">{event.title}</h2>
           <p className="text-gray-600 text-sm mb-4">{event.description ?? "No description provided."}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600">
-            <div><span className="font-medium text-gray-900">Venue</span><br />{event.venue_name ?? "—"}</div>
-            <div><span className="font-medium text-gray-900">Check-in</span><br />{new Date(event.checkin_start_at).toLocaleString()} – {new Date(event.checkin_end_at).toLocaleString()}</div>
-            {event.checkout_start_at && event.checkout_end_at && (
-              <div><span className="font-medium text-gray-900">Check-out</span><br />{new Date(event.checkout_start_at).toLocaleString()} – {new Date(event.checkout_end_at).toLocaleString()}</div>
+            <div><span className="font-medium text-gray-900">Venue</span><br />{event.venueName ?? "—"}</div>
+            <div><span className="font-medium text-gray-900">Check-in</span><br />{new Date(event.checkinStartAt).toLocaleString()} – {new Date(event.checkinEndAt).toLocaleString()}</div>
+            {event.checkoutStartAt && event.checkoutEndAt && (
+              <div><span className="font-medium text-gray-900">Check-out</span><br />{new Date(event.checkoutStartAt).toLocaleString()} – {new Date(event.checkoutEndAt).toLocaleString()}</div>
             )}
             <div><span className="font-medium text-gray-900">Status</span><br />
               <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${event.status === "OPEN" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}>
@@ -191,17 +189,47 @@ export default function EventPage({ params }: { params: Promise<{ code: string }
           {stage === "checkin-gps" && (
             <GpsCapture
               event={event}
-              onCapture={setGps}
+              onCapture={(g) => {
+                setGps(g);
+                setGpsError(null);
+                setStageStatus("idle");
+                setStageMessage("");
+                setStage("checkin-confirm");
+              }}
               onError={setGpsError}
               onLoading={s => setStageStatus(s ? "loading" : "idle")}
             />
           )}
           {stage === "checkin-confirm" && (
-            <CheckinConfirm event={event} formData={formData} gps={gps} onSubmit={handleCheckIn} />
+            <CheckinConfirm
+              event={event}
+              formData={formData}
+              gps={gps}
+              onSubmit={handleCheckIn}
+              submitting={stageStatus === "loading"}
+              onRetake={() => {
+                setGps(null);
+                setGpsError(null);
+                setStageStatus("idle");
+                setStageMessage("");
+                setStage("checkin-gps");
+              }}
+            />
           )}
           {stage === "attending" && <AttendingState reference={reference} attendance={attendance} />}
           {stage === "checkout-gps" && (
-            <GpsCapture event={event} onCapture={setGps} onError={setGpsError} onLoading={s => setStageStatus(s ? "loading" : "idle")} />
+            <GpsCapture
+              event={event}
+              onCapture={(g) => {
+                setGps(g);
+                setGpsError(null);
+                setStageStatus("idle");
+                setStageMessage("");
+                setStage("checkout-photo");
+              }}
+              onError={setGpsError}
+              onLoading={s => setStageStatus(s ? "loading" : "idle")}
+            />
           )}
           {stage === "checkout-photo" && (
             <PhotoCapture onPhoto={setPhoto} onPreview={setPhotoPreview} onSubmit={handleCheckOut} />
@@ -232,7 +260,7 @@ export default function EventPage({ params }: { params: Promise<{ code: string }
       for (const f of event.custom_fields) {
         payload.custom_fields[f.id] = formData[f.id] ?? "";
       }
-      const res = await fetch(`/api/events/${encodeURIComponent(event.event_code)}/check-in`, {
+      const res = await fetch(`/api/events/${encodeURIComponent(event.eventCode)}/check-in`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
@@ -247,7 +275,7 @@ export default function EventPage({ params }: { params: Promise<{ code: string }
         return;
       }
       setReference(data.attendance_reference);
-      sessionStorage.setItem(`cap_attendance_ref_${event.event_code}`, data.attendance_reference);
+      sessionStorage.setItem(`cap_attendance_ref_${event.eventCode}`, data.attendance_reference);
       setAttendance({ status: data.attendance_status, checkin_at: data.checkin_at, checkout_at: null });
       setStageStatus("success");
       setStageMessage("Checked in successfully!");
@@ -272,7 +300,7 @@ export default function EventPage({ params }: { params: Promise<{ code: string }
     formData2.append("gps_timestamp", gps.ts);
     if (photo) formData2.append("evidence", photo);
     try {
-      const res = await fetch(`/api/events/${encodeURIComponent(event!.event_code)}/check-out`, {
+      const res = await fetch(`/api/events/${encodeURIComponent(event!.eventCode)}/check-out`, {
         method: "POST",
         body: formData2,
       });
@@ -311,7 +339,7 @@ function ParticipantInfoForm({ event, onNext, onProceed }: { event: EventConfig;
         <Field label="Participant category" name="participant_category" value={data.participant_category ?? ""} onChange={(e) => setData({ ...data, participant_category: e.target.value })} />
         <Field label="ID / reference number" name="participant_identifier" value={data.participant_identifier ?? ""} onChange={(e) => setData({ ...data, participant_identifier: e.target.value })} />
         {event.custom_fields.map((f) => (
-          <Field key={f.id} label={f.field_name + (f.required ? " *" : "")} name={f.id} required={f.required} value={data[f.id] ?? ""} onChange={(e) => setData({ ...data, [f.id]: e.target.value })} />
+          <Field key={f.id} label={f.fieldName + (f.required ? " *" : "")} name={f.id} required={f.required} value={data[f.id] ?? ""} onChange={(e) => setData({ ...data, [f.id]: e.target.value })} />
         ))}
       </div>
       <div className="mt-6">
@@ -347,66 +375,108 @@ function Field({ label, name, type = "text", required = false, value, onChange }
 function GpsCapture({ event, onCapture, onError, onLoading }: { event: EventConfig; onCapture: (g: { lat: number; lon: number; acc: number; ts: string }) => void; onError: (m: string | null) => void; onLoading: (l: boolean) => void }) {
   const [buttonBusy, setButtonBusy] = useState(false);
 
-  const capture = useCallback(() => {
+  function capture() {
+    if (buttonBusy) return;
     setButtonBusy(true);
     onLoading(true);
     onError(null);
+
     if (!("geolocation" in navigator)) {
       onError("Geolocation is not available in this browser.");
       setButtonBusy(false);
       onLoading(false);
       return;
     }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude, accuracy } = pos.coords;
-        onCapture({ lat: latitude, lon: longitude, acc: accuracy, ts: new Date(pos.timestamp).toISOString() });
-        setButtonBusy(false);
-        onLoading(false);
-      },
-      (err) => {
-        let msg = "Unable to obtain GPS location.";
-        if (err.code === 1) msg = "Location permission was denied. Please enable location access and try again.";
-        else if (err.code === 2) msg = "Location is unavailable. Please check your device's location settings.";
-        else if (err.code === 3) msg = "Location request timed out. Please try again.";
-        onError(msg);
-        setButtonBusy(false);
-        onLoading(false);
-      },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
-    );
-  }, [onCapture, onError, onLoading]);
+
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          // Fall back to the device clock if the browser reports no timestamp.
+          const stamp = Number.isFinite(pos.timestamp) && pos.timestamp > 0 ? new Date(pos.timestamp) : new Date();
+          setButtonBusy(false);
+          onLoading(false);
+          onCapture({ lat: latitude, lon: longitude, acc: accuracy, ts: stamp.toISOString() });
+        },
+        (err) => {
+          let msg = "Unable to obtain GPS location.";
+          if (err.code === 1) msg = "Location permission was denied. Please allow location access for this site in your browser settings and try again.";
+          else if (err.code === 2) msg = "Location is unavailable. Please turn on GPS/location services on your device and try again.";
+          else if (err.code === 3) msg = "Location request timed out. Please move to an open area and try again.";
+          onError(msg);
+          setButtonBusy(false);
+          onLoading(false);
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 }
+      );
+    } catch {
+      onError("Unable to request your location. Please try again.");
+      setButtonBusy(false);
+      onLoading(false);
+    }
+  }
 
   return (
     <div>
       <h3 className="text-base font-bold text-gray-900 mb-4">GPS verification</h3>
-      <p className="text-sm text-gray-600 mb-4">We need your current location to verify attendance at {event.venue_name ?? "the event venue"}.</p>
+      <p className="text-sm text-gray-600 mb-4">We need your current location to verify attendance at {event.venueName ?? "the event venue"}.</p>
       <div className="flex flex-col gap-3">
         <button
+          type="button"
           disabled={buttonBusy}
           onClick={capture}
           className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50 focus:outline-none flex items-center justify-center gap-2"
         >
           {buttonBusy ? <span className="flex items-center gap-2"><span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> Locating…</span> : "Capture GPS location"}
         </button>
-        <p className="text-xs text-gray-500">High-accuracy GPS required. Allow browser location access when prompted.</p>
+        <p className="text-xs text-gray-500">High-accuracy GPS required. Allow browser location access when prompted; after capture you will see your coordinates and can confirm them.</p>
       </div>
     </div>
   );
 }
 
-function CheckinConfirm({ event, formData, gps, onSubmit }: { event: EventConfig; formData: Record<string,string>; gps: { lat: number; lon: number; acc: number; ts: string } | null; onSubmit: () => void }) {
+function CheckinConfirm({ event, formData, gps, onSubmit, onRetake, submitting }: { event: EventConfig; formData: Record<string,string>; gps: { lat: number; lon: number; acc: number; ts: string } | null; onSubmit: () => void; onRetake: () => void; submitting: boolean }) {
+  const accuracyTooLow = !!gps && gps.acc > event.gpsAccuracyThresholdMeters;
   return (
     <div>
-      <h3 className="text-base font-bold text-gray-900 mb-4">Confirm check-in</h3>
+      <h3 className="text-base font-bold text-gray-900 mb-4">Confirm check-in location</h3>
       <div className="space-y-3 text-sm">
-        <div className="flex justify-between"><span className="text-gray-600">Location</span><span className="font-medium">{gps?.lat?.toFixed(5)}, {gps?.lon?.toFixed(5)}</span></div>
-        <div className="flex justify-between"><span className="text-gray-600">Accuracy</span><span className="font-medium">{gps?.acc?.toFixed(1)} m (required ≤ {event.gps_accuracy_threshold_meters} m)</span></div>
-        <div className="flex justify-between"><span className="text-gray-600">Name</span><span className="font-medium">{formData.participant_name}</span></div>
+        <div className="flex justify-between gap-4">
+          <span className="text-gray-600">Captured coordinates</span>
+          <span className="font-medium text-right font-mono">
+            {gps ? `${gps.lat.toFixed(5)}, ${gps.lon.toFixed(5)}` : "No location captured"}
+          </span>
+        </div>
+        <div className="flex justify-between gap-4">
+          <span className="text-gray-600">Accuracy</span>
+          <span className={`font-medium text-right ${accuracyTooLow ? "text-red-600" : ""}`}>
+            {gps ? `${gps.acc.toFixed(1)} m` : "—"} (required ≤ {event.gpsAccuracyThresholdMeters} m)
+          </span>
+        </div>
+        <div className="flex justify-between gap-4"><span className="text-gray-600">Name</span><span className="font-medium text-right">{formData.participant_name}</span></div>
       </div>
+      {accuracyTooLow && (
+        <div className="mt-4 p-3 rounded-lg bg-yellow-50 border border-yellow-200 text-yellow-800 text-xs font-medium">
+          Your GPS accuracy is too low for check-in. Move to an open area and retake the location.
+        </div>
+      )}
       <div className="mt-6">
-        <button onClick={onSubmit} className="w-full rounded-lg bg-green-600 px-4 py-3 text-white font-semibold hover:bg-green-700 focus:outline-none">Confirm check-in</button>
-        <button onClick={() => {}} className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-700 font-semibold hover:bg-gray-50 focus:outline-none">Retake location</button>
+        <button
+          type="button"
+          disabled={!gps || submitting}
+          onClick={onSubmit}
+          className="w-full rounded-lg bg-green-600 px-4 py-3 text-white font-semibold hover:bg-green-700 focus:outline-none disabled:opacity-50"
+        >
+          {submitting ? "Checking in…" : "Confirm check-in"}
+        </button>
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={onRetake}
+          className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-700 font-semibold hover:bg-gray-50 focus:outline-none disabled:opacity-50"
+        >
+          Retake location
+        </button>
       </div>
     </div>
   );
