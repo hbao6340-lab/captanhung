@@ -222,7 +222,7 @@ export default function Home({ searchParams }: { searchParams?: { [key: string]:
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-4 text-center">
           <div className="flex items-center gap-2.5 opacity-90">
             <img src="/brand/ca-emblem.png" alt="" className="h-7 w-auto" />
-            <span className="text-[11px] font-bold tracking-[0.16em] text-slate-200">CAPTANHUNG</span>
+            <span className="text-[11px] font-bold tracking-[0.12em] text-slate-200">CÔNG AN PHƯỜNG TÂN HƯNG</span>
             <img src="/brand/doan-logo.png" alt="" className="h-7 w-auto" />
           </div>
           <p className="text-xs text-slate-400">

@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "CAPTANHUNG — Hệ thống kiểm tra quân số",
-    template: "%s | CAPTANHUNG",
+    default: "CÔNG AN PHƯỜNG TÂN HƯNG — Hệ thống kiểm tra quân số",
+    template: "%s | CÔNG AN PHƯỜNG TÂN HƯNG",
   },
   description:
     "Hệ thống kiểm tra quân số và điểm danh sự kiện bằng GPS của Công an phường Tân Hưng.",

@@ -7,20 +7,22 @@ type BrandProps = {
 };
 
 /**
- * Shared brand lockup: Công an hiệu + wordmark + Đoàn logo.
+ * Shared brand lockup: Công an hiệu + agency name + Đoàn logo.
  * Used on the public portal, admin dashboard header and login screen.
  */
 export default function Brand({ href = "/", theme = "dark", compact = false }: BrandProps) {
   const dark = theme === "dark";
 
-  const logoClass = compact ? "h-8 w-auto sm:h-10" : "h-9 w-auto sm:h-12 md:h-14";
-  const titleClass = compact ? "text-sm sm:text-lg" : "text-base sm:text-xl md:text-2xl";
-  const lineClass = compact ? "text-[6.5px] sm:text-[8px]" : "text-[7px] sm:text-[9px] md:text-[10px]";
+  const logoClass = compact ? "h-7 w-auto sm:h-10" : "h-8 w-auto sm:h-12 md:h-14";
+  const titleClass = compact
+    ? "text-[11px] sm:text-base md:text-lg tracking-[0.04em] sm:tracking-[0.08em]"
+    : "text-[13px] sm:text-lg md:text-2xl tracking-[0.05em] sm:tracking-[0.08em]";
+  const lineClass = compact ? "text-[6px] sm:text-[8px]" : "text-[7px] sm:text-[9px] md:text-[10px]";
 
   return (
     <Link
       href={href}
-      aria-label="CAPTANHUNG — Hệ thống kiểm tra quân số"
+      aria-label="Công an phường Tân Hưng — Hệ thống kiểm tra quân số"
       className="group flex min-w-0 items-center gap-2 sm:gap-3"
     >
       <img
@@ -33,21 +35,16 @@ export default function Brand({ href = "/", theme = "dark", compact = false }: B
 
       <span className="flex min-w-0 flex-col leading-none">
         <span
-          className={`${lineClass} whitespace-nowrap font-semibold uppercase tracking-[0.1em] ${
-            dark ? "text-amber-300/90" : "text-amber-700"
-          }`}
-        >
-          Công an phường Tân Hưng
-        </span>
-        <span
-          className={`${titleClass} mt-1 whitespace-nowrap font-black tracking-[0.12em] ${
+          className={`${titleClass} whitespace-nowrap font-black uppercase ${
             dark ? "text-white" : "text-slate-900"
           }`}
         >
-          CAPTANHUNG
+          CÔNG AN PHƯỜNG{" "}
+          <br className="sm:hidden" />
+          TÂN HƯNG
         </span>
         <span
-          className={`${lineClass} mt-1 whitespace-nowrap font-medium uppercase tracking-[0.08em] ${
+          className={`${lineClass} mt-1.5 whitespace-nowrap font-medium uppercase tracking-[0.08em] ${
             dark ? "text-cyan-300/80" : "text-cyan-700"
           }`}
         >
