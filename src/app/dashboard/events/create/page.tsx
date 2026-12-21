@@ -32,6 +32,7 @@ export default function CreateEventPage() {
     require_checkout_evidence: "MANDATORY",
     allow_multiple_attendance: "false",
     max_attendance: "",
+    bannerImage: "",
   });
 
   // datetime-local input returns "YYYY-MM-DDTHH:mm" — append timezone offset for ISO 8601
@@ -176,6 +177,11 @@ export default function CreateEventPage() {
           <div className="space-y-3">
             <label className="text-sm font-medium text-gray-900">Số lượt tối đa</label>
             <input value={form.max_attendance} onChange={e => setForm({...form, max_attendance: e.target.value})} className="rounded-md border border-gray-300 px-3 py-2 text-gray-900" />
+          </div>
+          <div className="space-y-3">
+            <label className="text-sm font-medium text-gray-900">Hình ảnhbanner</label>
+            <input type="text" value={form.bannerImage} onChange={e => setForm({...form, bannerImage: e.target.value})} className="rounded-md border border-gray-300 px-3 py-2 text-gray-900" />
+            <p className="text-xs text-gray-500">URL ảnh banner (để hiển thị trên card sự kiện)</p>
           </div>
         </div>
         <button type="submit" disabled={loading} className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 disabled:opacity-60">

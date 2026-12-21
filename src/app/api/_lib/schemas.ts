@@ -45,6 +45,7 @@ export const createEventSchema = z.object({
   require_checkout_evidence: z.enum(["NONE", "OPTIONAL", "MANDATORY"]).default("MANDATORY"),
   allow_multiple_attendance: z.boolean().default(false),
   max_attendance: z.coerce.number().int().positive().optional(),
+  bannerImage: z.string().url("Vui lòng nhập URL ảnh banner").optional(),
   custom_fields: z.array(
     z.object({
       field_name: z.string().min(1),

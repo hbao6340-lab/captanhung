@@ -17,7 +17,7 @@ export default function Brand({ href = "/", theme = "dark", compact = false }: B
   const logoClass = compact ? "h-6 w-auto sm:h-9" : "h-7 w-auto sm:h-11 md:h-12";
   const titleClass = compact
     ? "text-[9px] sm:text-[11px] tracking-[0.08em] sm:tracking-[0.12em]"
-    : "text-[10px] sm:text-[11px] tracking-[0.08em] sm:tracking-[0.12em]";
+    : "text-[11px] font-bold tracking-[0.12em] text-slate-200";
   const lineClass = compact ? "text-[6px] sm:text-[8px]" : "text-[7px] sm:text-[8px] md:text-[9px]";
 
   const titleColor = dark ? "text-slate-200" : "text-slate-900";

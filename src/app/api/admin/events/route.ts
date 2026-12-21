@@ -108,6 +108,7 @@ const createEventHandler = withHandler(
       evidence_mode: body.require_checkout_evidence,
       allow_multiple_attendance: body.allow_multiple_attendance,
       max_attendance: body.max_attendance ?? null,
+      banner_image: body.bannerImage ?? null,
       created_by: user.id,
     });
 
