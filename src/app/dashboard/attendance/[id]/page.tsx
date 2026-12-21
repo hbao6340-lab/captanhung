@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, use } from "react";
 import Link from "next/link";
 
 type RecordDetail = {
@@ -86,7 +86,8 @@ async function updateStatus(id: string, status: string, notes?: string) {
   return res.json();
 }
 
-export default function AttendanceDetailPage({ params }: { params: { id: string } }) {
+export default function AttendanceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const [record, setRecord] = useState<RecordDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -96,7 +97,7 @@ export default function AttendanceDetailPage({ params }: { params: { id: string 
   useEffect(() => {
     (async () => {
       try {
-        const data = await fetchRecord(params.id);
+        const data = await fetchRecord(id);
         setRecord(data.record);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Failed to load record");
@@ -104,7 +105,7 @@ export default function AttendanceDetailPage({ params }: { params: { id: string 
         setLoading(false);
       }
     })();
-  }, [params.id]);
+  }, [id]);
 
   const statusBadge = (status: string) => {
     const map: Record<string, string> = {
@@ -226,7 +227,7 @@ export default function AttendanceDetailPage({ params }: { params: { id: string 
                     key={s}
                     onClick={() => {
                       setSaving(true);
-                      updateStatus(params.id, s)
+                      updateStatus(id, s)
                         .then(() => {
                           setMessage({ text: `Status updated to ${s.replace(/_/g, " ")}`, type: "success" });
                           setRecord((r) => (r ? { ...r, attendanceStatus: s } : null));

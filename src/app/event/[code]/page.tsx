@@ -2,7 +2,7 @@
 
 import { getJson } from "@/lib/api";
 import { notFound } from "next/navigation";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, use } from "react";
 
 type EventConfig = {
   id: string;
@@ -48,7 +48,7 @@ type Stage =
   | "complete"
   | "error";
 
-export default function EventPage({ params }: { params: { code: string } }) {
+export default function EventPage({ params }: { params: Promise<{ code: string }> }) {
   const [event, setEvent] = useState<EventConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +64,7 @@ export default function EventPage({ params }: { params: { code: string } }) {
   const [reference, setReference] = useState<string | null>(null);
   const [attendance, setAttendance] = useState<{ status: string; checkin_at: string | null; checkout_at: string | null } | null>(null);
 
-  const code = params.code;
+  const { code } = use(params);
 
   useEffect(() => {
     let cancelled = false;

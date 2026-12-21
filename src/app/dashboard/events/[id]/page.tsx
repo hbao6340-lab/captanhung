@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, use } from "react";
 import Link from "next/link";
 
 type RecordRow = {
@@ -24,7 +24,8 @@ type RecordRow = {
   evidence: Array<{ id: string; stage: string; storageKey: string; originalFilename: string | null; mimeType: string | null; uploadedAt: string; reviewStatus: string }>;
 };
 
-export default function EventDetailPage({ params }: { params: { id: string } }) {
+export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const [event, setEvent] = useState<any>(null);
   const [records, setRecords] = useState<RecordRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,8 +34,8 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
     (async () => {
       try {
         const [evRes, recRes] = await Promise.all([
-          fetch(`/api/admin/events/${params.id}`, { cache: "no-store" }),
-          fetch(`/api/admin/events/${params.id}/attendance`, { cache: "no-store" }),
+          fetch(`/api/admin/events/${id}`, { cache: "no-store" }),
+          fetch(`/api/admin/events/${id}/attendance`, { cache: "no-store" }),
         ]);
         if (evRes.ok) setEvent(await evRes.json());
         if (recRes.ok) {
@@ -45,7 +46,7 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
         setLoading(false);
       }
     })();
-  }, [params.id]);
+  }, [id]);
 
   if (loading) return <div className="py-8 text-center text-gray-500">Loading…</div>;
   if (!event) return <div className="py-8 text-center text-red-600">Event not found.</div>;
@@ -58,7 +59,7 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
           <h2 className="text-2xl font-bold text-gray-900">{event.event.title}</h2>
           <p className="text-gray-600 mt-1">{event.event.event_code} &mdash; {event.event.status}</p>
         </div>
-        <Link href={`/dashboard/events/${params.id}/attendance`} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-white font-semibold hover:bg-indigo-700">Full attendance table</Link>
+        <Link href="/dashboard/attendance" className="rounded-lg bg-indigo-600 px-4 py-2.5 text-white font-semibold hover:bg-indigo-700">Full attendance table</Link>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">

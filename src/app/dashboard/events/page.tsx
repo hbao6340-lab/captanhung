@@ -179,6 +179,12 @@ export default function EventsPage() {
                   <td className="px-4 py-3 text-gray-900">{e._count?.attendance_records ?? 0}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1">
+                      {e.status === "DRAFT" && (
+                        <button onClick={() => changeStatus(e.id, "publish")} className="text-xs text-green-600 hover:underline">Publish</button>
+                      )}
+                      {e.status === "UPCOMING" && (
+                        <button onClick={() => changeStatus(e.id, "open")} className="text-xs text-indigo-600 hover:underline">Open</button>
+                      )}
                       {e.status === "OPEN" && (
                         <>
                           <button onClick={() => changeStatus(e.id, "pause")} className="text-xs text-yellow-700 hover:underline">Pause</button>
