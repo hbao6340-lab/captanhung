@@ -9,6 +9,7 @@ import {
   createCustomFields,
   getEventByCode,
   createAuditLog,
+  countAttendanceByEventIds,
 } from "@/db/repository";
 import { hash } from "argon2";
 import crypto from "crypto";
@@ -35,8 +36,16 @@ const listEventsHandler = withHandler(
       countEvents({ search: parsed.search, status: parsed.status }),
     ]);
 
+    // Enrich each event with its attendance record count so the client can
+    // render the "Check-ins" column without a separate request.
+    const counts = await countAttendanceByEventIds(events.map((e) => e.id));
+    const eventsWithCounts = events.map((e) => ({
+      ...e,
+      _count: { attendance_records: counts[e.id] ?? 0 },
+    }));
+
     return json({
-      events,
+      events: eventsWithCounts,
       pagination: { page: parsed.page, pageSize: parsed.pageSize, total, totalPages: Math.ceil(total / parsed.pageSize) },
     });
   },

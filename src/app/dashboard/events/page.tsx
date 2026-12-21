@@ -12,12 +12,12 @@ type EventRow = {
   eventCode: string;
   title: string;
   status: string;
-  checkin_start_at: string;
-  checkin_end_at: string;
-  checkout_start_at: string | null;
-  checkout_end_at: string | null;
-  venue_name: string | null;
-  _count: { attendance_records: number };
+  checkinStartAt: string;
+  checkinEndAt: string;
+  checkoutStartAt: string | null;
+  checkoutEndAt: string | null;
+  venueName: string | null;
+  _count?: { attendance_records: number };
 };
 
 function getEventUrl(eventCode: string): string {
@@ -163,10 +163,10 @@ export default function EventsPage() {
                     <QrCodeCell eventCode={e.eventCode} />
                   </td>
                   <td className="px-4 py-3 text-gray-600">
-                    <div>{new Date(e.checkin_start_at).toLocaleDateString()}</div>
-                    <div className="text-xs text-gray-400 mt-1">In: {new Date(e.checkin_start_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</div>
+                    <div>{new Date(e.checkinStartAt).toLocaleDateString()}</div>
+                    <div className="text-xs text-gray-400 mt-1">In: {new Date(e.checkinStartAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</div>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{e.venue_name ?? "—"}</td>
+                  <td className="px-4 py-3 text-gray-600">{e.venueName ?? "—"}</td>
                   <td className="px-4 py-3">
                     <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
                       e.status === "OPEN" ? "bg-green-100 text-green-700" :
@@ -176,7 +176,7 @@ export default function EventsPage() {
                       "bg-gray-100 text-gray-600"
                     }`}>{e.status}</span>
                   </td>
-                  <td className="px-4 py-3 text-gray-900">{e._count.attendance_records}</td>
+                  <td className="px-4 py-3 text-gray-900">{e._count?.attendance_records ?? 0}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1">
                       {e.status === "OPEN" && (

@@ -4,9 +4,20 @@ export const eventCodeSchema = z.object({
   code: z.string().min(1, "Event code is required"),
 });
 
+// `searchParams.get(...)` returns `null` when a param is absent. `z.coerce.number()`
+// turns `null` into 0 (failing `.positive()`), and `.default()` only applies to
+// `undefined`, so normalize null/empty strings to undefined first.
+const queryInt = (defaultValue: number, max?: number) =>
+  z.preprocess(
+    (v) => (v === null || v === "" || v === undefined ? undefined : v),
+    max !== undefined
+      ? z.coerce.number().int().positive().max(max).default(defaultValue)
+      : z.coerce.number().int().positive().default(defaultValue)
+  );
+
 export const paginationSchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
-  pageSize: z.coerce.number().int().positive().max(100).default(20),
+  page: queryInt(1),
+  pageSize: queryInt(20, 100),
   search: z.string().optional(),
   status: z.string().optional(),
 });

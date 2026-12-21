@@ -1,4 +1,4 @@
-import { eq, and, or, ilike, count as countRows, desc, asc, sql } from "drizzle-orm";
+import { eq, and, or, ilike, count as countRows, desc, asc, sql, inArray } from "drizzle-orm";
 import { getDb } from "./index";
 import * as schema from "./schema";
 
@@ -263,6 +263,24 @@ export async function countAttendanceByEventPhone(eventId: string, phone: string
 export async function countAttendanceByEvent(eventId: string) {
   const [{ count }] = await getDbInst().select({ count: countRows() }).from(schema.attendanceRecords).where(eq(schema.attendanceRecords.eventId, eventId));
   return Number(count);
+}
+
+/**
+ * Return a map of eventId -> attendance record count for the given event ids.
+ * Used to enrich event listings with a `_count.attendance_records` field.
+ */
+export async function countAttendanceByEventIds(eventIds: string[]) {
+  const map: Record<string, number> = {};
+  if (!eventIds.length) return map;
+  const rows = await getDbInst()
+    .select({ eventId: schema.attendanceRecords.eventId, count: countRows() })
+    .from(schema.attendanceRecords)
+    .where(inArray(schema.attendanceRecords.eventId, eventIds))
+    .groupBy(schema.attendanceRecords.eventId);
+  for (const row of rows) {
+    map[row.eventId] = Number(row.count);
+  }
+  return map;
 }
 
 export async function createAttendanceRecord(data: Record<string, any>) {
