@@ -3,6 +3,7 @@
 export const dynamic = "force-dynamic";
 
 import { useEffect, useState } from "react";
+import { ATTENDANCE_STATUS_LABELS, labelOf } from "@/lib/labels";
 
 type ReportRecord = {
   attendance_reference: string;
@@ -32,13 +33,13 @@ type ReportRecord = {
 
 async function fetchReports(params: URLSearchParams) {
   const res = await fetch(`/api/admin/reports?${params.toString()}`, { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to load reports");
+  if (!res.ok) throw new Error("Không thể tải báo cáo");
   return res.json();
 }
 
 async function exportReport(params: URLSearchParams) {
   const res = await fetch(`/api/admin/reports/export?${params.toString()}`, { cache: "no-store" });
-  if (!res.ok) throw new Error("Export failed");
+  if (!res.ok) throw new Error("Xuất báo cáo thất bại");
   return res;
 }
 
@@ -72,7 +73,7 @@ export default function ReportsPage() {
         const data = await fetchReports(params);
         setRecords(data.records ?? []);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load reports");
+        setError(e instanceof Error ? e.message : "Không thể tải báo cáo");
       } finally {
         setLoading(false);
       }
@@ -101,61 +102,61 @@ export default function ReportsPage() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Export failed");
+      alert(e instanceof Error ? e.message : "Xuất báo cáo thất bại");
     } finally {
       setExporting(false);
     }
   };
 
-  if (loading) return <div className="py-10 text-center text-gray-500">Loading reports…</div>;
+  if (loading) return <div className="py-10 text-center text-gray-500">Đang tải báo cáo…</div>;
   if (error) return <div className="py-10 text-center text-red-600">{error}</div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Reports & Exports</h2>
-        <p className="text-gray-600 mt-1">Generate and export attendance reports filtered by event, date, status, and participant.</p>
+        <h2 className="text-2xl font-bold text-gray-900">Báo cáo & Xuất dữ liệu</h2>
+        <p className="text-gray-600 mt-1">Tạo và xuất báo cáo điểm danh theo sự kiện, ngày, trạng thái và người tham gia.</p>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Event</label>
-            <input value={filters.event_id} onChange={(e) => setFilters({ ...filters, event_id: e.target.value })} className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Event ID" />
+            <label className="block text-xs font-medium text-gray-700 mb-1">Sự kiện</label>
+            <input value={filters.event_id} onChange={(e) => setFilters({ ...filters, event_id: e.target.value })} className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="ID sự kiện" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Trạng thái</label>
             <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })} className="w-full rounded-md border border-gray-300 px-3 py-2 bg-white">
-              <option value="">All</option>
-              <option value="NOT_CHECKED_IN">Not Checked In</option>
-              <option value="CHECKED_IN">Checked In</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="MISSING_CHECKOUT">Missing Check-out</option>
-              <option value="FLAGGED">Flagged</option>
-              <option value="REJECTED">Rejected</option>
+              <option value="">Tất cả</option>
+              <option value="NOT_CHECKED_IN">Chưa điểm danh vào</option>
+              <option value="CHECKED_IN">Đã điểm danh vào</option>
+              <option value="COMPLETED">Hoàn tất</option>
+              <option value="MISSING_CHECKOUT">Thiếu điểm danh ra</option>
+              <option value="FLAGGED">Bị gắn cờ</option>
+              <option value="REJECTED">Bị từ chối</option>
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">From date</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Từ ngày</label>
             <input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="w-full rounded-md border border-gray-300 px-3 py-2 bg-white" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">To date</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Đến ngày</label>
             <input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="w-full rounded-md border border-gray-300 px-3 py-2 bg-white" />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Participant</label>
-            <input value={filters.participant} onChange={(e) => setFilters({ ...filters, participant: e.target.value })} className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Name" />
+            <label className="block text-xs font-medium text-gray-700 mb-1">Người tham gia</label>
+            <input value={filters.participant} onChange={(e) => setFilters({ ...filters, participant: e.target.value })} className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Họ tên" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Organization</label>
-            <input value={filters.organization} onChange={(e) => setFilters({ ...filters, organization: e.target.value })} className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Organization" />
+            <label className="block text-xs font-medium text-gray-700 mb-1">Cơ quan / đơn vị</label>
+            <input value={filters.organization} onChange={(e) => setFilters({ ...filters, organization: e.target.value })} className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Cơ quan / đơn vị" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Format</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Định dạng</label>
             <select value={filters.format} onChange={(e) => setFilters({ ...filters, format: e.target.value as any })} className="w-full rounded-md border border-gray-300 px-3 py-2 bg-white">
               <option value="csv">CSV</option>
               <option value="xlsx">Excel (.xlsx)</option>
@@ -168,7 +169,7 @@ export default function ReportsPage() {
               disabled={exporting}
               className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 disabled:opacity-60"
             >
-              {exporting ? "Exporting…" : "Export Report"}
+              {exporting ? "Đang xuất…" : "Xuất báo cáo"}
             </button>
           </div>
         </div>
@@ -178,13 +179,13 @@ export default function ReportsPage() {
         <table className="w-full text-sm divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Reference</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Participant</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Event</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Check-in</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Check-out</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Duration</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Status</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Mã tham chiếu</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Người tham gia</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Sự kiện</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Điểm danh vào</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Điểm danh ra</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Thời lượng</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Trạng thái</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
@@ -197,10 +198,10 @@ export default function ReportsPage() {
                     <div className="text-xs text-gray-500">{r.participant_organization ?? "—"}</div>
                   </td>
                   <td className="px-4 py-3 text-gray-600">{r.event_title ?? "—"}</td>
-                  <td className="px-4 py-3 text-gray-600">{r.checkin_at ? new Date(r.checkin_at).toLocaleString() : "—"}</td>
-                  <td className="px-4 py-3 text-gray-600">{r.checkout_at ? new Date(r.checkout_at).toLocaleString() : "—"}</td>
+                  <td className="px-4 py-3 text-gray-600">{r.checkin_at ? new Date(r.checkin_at).toLocaleString("vi-VN") : "—"}</td>
+                  <td className="px-4 py-3 text-gray-600">{r.checkout_at ? new Date(r.checkout_at).toLocaleString("vi-VN") : "—"}</td>
                   <td className="px-4 py-3 text-gray-600">
-                    {r.attendance_duration_seconds != null ? Math.round(r.attendance_duration_seconds / 60) + " min" : "—"}
+                    {r.attendance_duration_seconds != null ? Math.round(r.attendance_duration_seconds / 60) + " phút" : "—"}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
@@ -210,20 +211,20 @@ export default function ReportsPage() {
                       r.attendance_status === "FLAGGED" ? "bg-red-100 text-red-700" :
                       "bg-gray-100 text-gray-600"
                     }`}>
-                      {r.attendance_status.replace(/_/g, " ")}
+                      {labelOf(ATTENDANCE_STATUS_LABELS, r.attendance_status)}
                     </span>
                   </td>
                 </tr>
               ))
             ) : (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">No records match the filters.</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">Không có bản ghi phù hợp với bộ lọc.</td></tr>
             )}
           </tbody>
         </table>
       </div>
 
       <div className="text-sm text-gray-500">
-        {records.length} record{records.length !== 1 ? "s" : ""} matched the current filters.
+        {records.length} bản ghi phù hợp với bộ lọc hiện tại.
       </div>
     </div>
   );

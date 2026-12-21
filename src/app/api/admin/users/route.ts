@@ -29,7 +29,7 @@ const createUserHandler = withHandler(
     const body = await validateBody(req, createUserSchema);
 
     const existing = await getUserByEmail(body.email);
-    if (existing) return json({ error: "Email already in use" }, 409);
+    if (existing) return json({ error: "Email đã được sử dụng" }, 409);
 
     const passwordHash = await hashPassword(body.password);
 

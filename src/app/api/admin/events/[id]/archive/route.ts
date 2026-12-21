@@ -13,7 +13,7 @@ const handler = withHandler(
     const user = await requireAuth();
     const { id } = await params;
     const event = await getEventById(id);
-    if (!event) return json({ error: "Event not found" }, 404);
+    if (!event) return json({ error: "Không tìm thấy sự kiện" }, 404);
     if (event.status === "CANCELLED") return json({ event });
 
     const updated = await updateEvent(id, { status: "CANCELLED", closed_at: new Date() });

@@ -7,9 +7,9 @@ export default function NotFound() {
         <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
           <span>🔍</span>
         </div>
-        <h2 className="text-xl font-bold text-gray-900 mb-2">Event not found</h2>
-        <p className="text-gray-600 mb-6">The event you&rsquo;re looking for doesn&rsquo;t exist or is not public.</p>
-        <a href="/" className="text-indigo-600 hover:underline text-sm">Browse events</a>
+        <h2 className="text-xl font-bold text-gray-900 mb-2">Không tìm thấy sự kiện</h2>
+        <p className="text-gray-600 mb-6">Sự kiện bạn đang tìm không tồn tại hoặc không công khai.</p>
+        <a href="/" className="text-indigo-600 hover:underline text-sm">Xem các sự kiện khác</a>
       </div>
     </div>
   );

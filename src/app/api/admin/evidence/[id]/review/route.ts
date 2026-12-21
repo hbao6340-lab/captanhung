@@ -27,7 +27,7 @@ const handler = withHandler(
       .where(eq(schema.attendanceEvidence.id, id))
       .returning();
 
-    if (!updated) return json({ error: "Evidence not found" }, 404);
+    if (!updated) return json({ error: "Không tìm thấy minh chứng" }, 404);
 
     await createAuditLog({ actorUserId: user.id, action: "EVIDENCE_REVIEW", entityType: "AttendanceEvidence", entityId: id, newValues: { review_status: body.review_status, notes: body.review_notes } });
 

@@ -4,10 +4,10 @@ import { getAttendanceByReference, getEvidenceForRecord } from "@/db/repository"
 
 const handler = withHandler(async (req: NextRequest, { params }: any) => {
   const { reference } = await params;
-  if (!reference) return json({ error: "Reference is required" }, 400);
+  if (!reference) return json({ error: "Thiếu mã tham chiếu" }, 400);
 
   const record = await getAttendanceByReference(reference);
-  if (!record) return json({ error: "Attendance record not found" }, 404);
+  if (!record) return json({ error: "Không tìm thấy bản ghi điểm danh" }, 404);
 
   const evidence = await getEvidenceForRecord(record.id);
 

@@ -40,32 +40,32 @@ const handler = withHandler(
     } = body;
 
     const event = await getEventByCode(code);
-    if (!event) return json({ error: "Event not found" }, 404);
+    if (!event) return json({ error: "Không tìm thấy sự kiện" }, 404);
 
     const ip = req.headers.get("x-forwarded-for") ?? undefined;
     await createAccessLog({ eventId: event.id, accessAttemptType: "CHECK_IN", result: "FAILURE", ipAddress: ip, userAgent: user_agent });
 
     const now = new Date();
     if (event.status !== "OPEN") {
-      return json({ error: "Event is not open for check-in", status: event.status }, 409);
+      return json({ error: "Sự kiện chưa mở để điểm danh vào", status: event.status }, 409);
     }
     const checkinStart = new Date(event.checkinStartAt);
     const checkinEnd = new Date(event.checkinEndAt);
     if (now < checkinStart || now > checkinEnd) {
-      return json({ error: "Check-in window is not currently open", stage: "checkin" }, 409);
+      return json({ error: "Chưa đến hoặc đã hết khung giờ điểm danh vào", stage: "checkin" }, 409);
     }
 
     if (event.maxAttendance) {
       const count = await countAttendanceByEvent(event.id);
       if (count >= event.maxAttendance) {
-        return json({ error: "Event has reached maximum attendance" }, 409);
+        return json({ error: "Sự kiện đã đạt số lượt điểm danh tối đa" }, 409);
       }
     }
 
     if (!event.allowMultipleAttendance) {
       const existingCount = await countAttendanceByEventPhone(event.id, participant_phone);
       if (existingCount > 0) {
-        return json({ error: "A check-in record already exists for this phone number", reference: null }, 409);
+        return json({ error: "Số điện thoại này đã có bản ghi điểm danh vào", reference: null }, 409);
       }
     }
 
@@ -79,10 +79,10 @@ const handler = withHandler(
 
     // GPS validation
     const gpsErrors: string[] = [];
-    if (!isValidCoordinate(latitude, longitude)) gpsErrors.push("Invalid GPS coordinates");
-    if (!isGpsFresh(gps_timestamp, MAX_GPS_AGE_MS)) gpsErrors.push("GPS reading is stale. Please capture a fresh location.");
+    if (!isValidCoordinate(latitude, longitude)) gpsErrors.push("Tọa độ GPS không hợp lệ");
+    if (!isGpsFresh(gps_timestamp, MAX_GPS_AGE_MS)) gpsErrors.push("Dữ liệu GPS đã cũ. Vui lòng lấy lại vị trí mới.");
     if (accuracy > event.gpsAccuracyThresholdMeters) {
-      gpsErrors.push(`GPS accuracy (${accuracy.toFixed(1)} m) exceeds the required threshold (${event.gpsAccuracyThresholdMeters} m).`);
+      gpsErrors.push(`Độ chính xác GPS (${accuracy.toFixed(1)} m) vượt ngưỡng cho phép (${event.gpsAccuracyThresholdMeters} m).`);
     }
 
     let geofenceWithin = false;
@@ -96,7 +96,7 @@ const handler = withHandler(
         distanceMeters = d;
         geofenceResult = event.requireGeofence ? (within ? "PASSED" : "FAILED") : "SKIPPED";
         if (event.requireGeofence && !within) {
-          gpsErrors.push(`You are outside the permitted radius (${d.toFixed(0)} m from the event location).`);
+          gpsErrors.push(`Bạn đang nằm ngoài bán kính cho phép (cách địa điểm sự kiện ${d.toFixed(0)} m).`);
         }
       }
     } else {
@@ -121,7 +121,7 @@ const handler = withHandler(
           distanceMeters,
         },
       });
-      return json({ error: "GPS verification failed", details: gpsErrors, verification: { status: "FAILED", geofence: geofenceResult, distanceMeters, accuracy } }, 400);
+      return json({ error: "Xác thực GPS không đạt", details: gpsErrors, verification: { status: "FAILED", geofence: geofenceResult, distanceMeters, accuracy } }, 400);
     }
 
     const reference = `ATT-${event.eventCode}-${Date.now().toString(36).toUpperCase()}`;

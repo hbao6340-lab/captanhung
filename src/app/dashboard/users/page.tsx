@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { USER_STATUS_LABELS, labelOf } from "@/lib/labels";
 
 type AdminUser = {
   id: string;
@@ -19,7 +20,7 @@ type AdminUser = {
 
 async function fetchUsers() {
   const res = await fetch("/api/admin/users", { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to load users");
+  if (!res.ok) throw new Error("Không thể tải danh sách quản trị viên");
   return res.json();
 }
 
@@ -29,7 +30,7 @@ async function updateUserStatus(id: string, status: string) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ status }),
   });
-  if (!res.ok) throw new Error("Failed to update user");
+  if (!res.ok) throw new Error("Không thể cập nhật người dùng");
   return res.json();
 }
 
@@ -45,14 +46,14 @@ export default function UsersPage() {
         const data = await fetchUsers();
         setUsers(data.users ?? []);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load users");
+        setError(e instanceof Error ? e.message : "Không thể tải danh sách quản trị viên");
       } finally {
         setLoading(false);
       }
     })();
   }, []);
 
-  if (loading) return <div className="py-10 text-center text-gray-500">Loading users…</div>;
+  if (loading) return <div className="py-10 text-center text-gray-500">Đang tải danh sách quản trị viên…</div>;
   if (error) return <div className="py-10 text-center text-red-600">{error}</div>;
 
   const statusColor = (s: string) => {
@@ -67,20 +68,20 @@ export default function UsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Administrator Management</h2>
-        <p className="text-gray-600 mt-1">Manage admin accounts, roles, and permissions.</p>
+        <h2 className="text-2xl font-bold text-gray-900">Quản lý quản trị viên</h2>
+        <p className="text-gray-600 mt-1">Quản lý tài khoản quản trị, vai trò và quyền.</p>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <table className="w-full text-sm divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Name</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Họ tên</th>
               <th className="px-4 py-3 text-left text-gray-500 font-medium">Email</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Role</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Status</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Last login</th>
-              <th className="px-4 py-3 text-right text-gray-500 font-medium">Action</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Vai trò</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Trạng thái</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Đăng nhập gần nhất</th>
+              <th className="px-4 py-3 text-right text-gray-500 font-medium">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
@@ -94,11 +95,11 @@ export default function UsersPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${statusColor(u.status)}`}>
-                      {u.status}
+                      {labelOf(USER_STATUS_LABELS, u.status)}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-gray-600">
-                    {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : "Never"}
+                    {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString("vi-VN") : "Chưa từng"}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -108,21 +109,21 @@ export default function UsersPage() {
                           setSaving(u.id);
                           updateUserStatus(u.id, e.target.value)
                             .then(() => { setSaving(null); })
-                            .catch(() => { setSaving(null); alert("Failed to update status"); });
+                            .catch(() => { setSaving(null); alert("Không thể cập nhật trạng thái"); });
                         }}
                         disabled={saving === u.id}
                         className="text-xs rounded-md border border-gray-300 px-2 py-1 bg-white"
                       >
-                        <option value="active">Active</option>
-                        <option value="suspended">Suspended</option>
-                        <option value="disabled">Disabled</option>
+                        <option value="active">Đang hoạt động</option>
+                        <option value="suspended">Tạm khóa</option>
+                        <option value="disabled">Vô hiệu hóa</option>
                       </select>
                     </div>
                   </td>
                 </tr>
               ))
             ) : (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">No users found.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">Không tìm thấy người dùng.</td></tr>
             )}
           </tbody>
         </table>

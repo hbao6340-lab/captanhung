@@ -17,7 +17,7 @@ const handler = withHandler(
     });
 
     const event = await getEventById(id);
-    if (!event) return json({ error: "Event not found" }, 404);
+    if (!event) return json({ error: "Không tìm thấy sự kiện" }, 404);
 
     const [records, total] = await Promise.all([
       listAttendance({ eventId: id, search: parsed.search, status: parsed.status, limit: parsed.pageSize, offset: (parsed.page - 1) * parsed.pageSize }),

@@ -3,6 +3,7 @@
 export const dynamic = "force-dynamic";
 
 import { useEffect, useState } from "react";
+import { ATTENDANCE_STATUS_LABELS, labelOf } from "@/lib/labels";
 
 type Stats = {
   total_events: number;
@@ -27,7 +28,7 @@ type Activity = {
 
 async function loadDashboard() {
   const res = await fetch("/api/admin/dashboard", { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to load dashboard");
+  if (!res.ok) throw new Error("Không thể tải bảng điều khiển");
   return res.json();
 }
 
@@ -63,21 +64,21 @@ export default function DashboardPage() {
   };
 
   const statCards: { label: string; value: string | number; delta?: string }[] = [
-    { label: "Total events", value: s.total_events },
-    { label: "Upcoming", value: s.upcoming_events },
-    { label: "Open now", value: s.open_events },
-    { label: "Closed", value: s.closed_events },
-    { label: "Total check-ins", value: s.total_checkins },
-    { label: "Completed", value: s.completed_attendance },
-    { label: "Missing check-outs", value: s.missing_checkouts, delta: s.missing_checkouts > 0 ? "needs review" : undefined },
-    { label: "Flagged submissions", value: s.flagged_submissions, delta: s.flagged_submissions > 0 ? "needs review" : undefined },
+    { label: "Tổng số sự kiện", value: s.total_events },
+    { label: "Sắp diễn ra", value: s.upcoming_events },
+    { label: "Đang mở", value: s.open_events },
+    { label: "Đã đóng", value: s.closed_events },
+    { label: "Tổng lượt điểm danh vào", value: s.total_checkins },
+    { label: "Hoàn tất", value: s.completed_attendance },
+    { label: "Thiếu điểm danh ra", value: s.missing_checkouts, delta: s.missing_checkouts > 0 ? "cần xem xét" : undefined },
+    { label: "Hồ sơ bị gắn cờ", value: s.flagged_submissions, delta: s.flagged_submissions > 0 ? "cần xem xét" : undefined },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Overview</h2>
-        <p className="text-gray-600 mt-1">Attendance summary across all events.</p>
+        <h2 className="text-2xl font-bold text-gray-900">Tổng quan</h2>
+        <p className="text-gray-600 mt-1">Tóm tắt tình hình điểm danh của tất cả sự kiện.</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -94,17 +95,17 @@ export default function DashboardPage() {
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
         <div className="px-6 py-4 border-b border-gray-200">
-          <h3 className="text-sm font-bold text-gray-900">Recent attendance activity</h3>
+          <h3 className="text-sm font-bold text-gray-900">Hoạt động điểm danh gần đây</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50">
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Reference</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Participant</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Event</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Status</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Check-in</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Mã tham chiếu</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Người tham gia</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Sự kiện</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Trạng thái</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Điểm danh vào</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -116,14 +117,14 @@ export default function DashboardPage() {
                     <td className="px-4 py-3 text-gray-800">{a.eventTitle} ({a.eventCode})</td>
                     <td className="px-4 py-3">
                       <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${a.status === "COMPLETED" ? "bg-green-100 text-green-700" : a.status === "CHECKED_IN" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"}`}>
-                        {a.status}
+                        {labelOf(ATTENDANCE_STATUS_LABELS, a.status)}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-gray-600">{a.checkin_at ? new Date(a.checkin_at).toLocaleString() : "—"}</td>
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-500">No recent activity.</td></tr>
+                <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-500">Chưa có hoạt động gần đây.</td></tr>
               )}
             </tbody>
           </table>

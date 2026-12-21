@@ -13,7 +13,7 @@ export default function LogoutButton() {
       }}
       className="text-sm text-gray-600 hover:text-red-600 underline"
     >
-      Sign out
+      Đăng xuất
     </button>
   );
 }

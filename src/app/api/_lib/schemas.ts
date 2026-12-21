@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const eventCodeSchema = z.object({
-  code: z.string().min(1, "Event code is required"),
+  code: z.string().min(1, "Thiếu mã sự kiện"),
 });
 
 // `searchParams.get(...)` returns `null` when a param is absent. `z.coerce.number()`
@@ -23,7 +23,7 @@ export const paginationSchema = z.object({
 });
 
 export const createEventSchema = z.object({
-  title: z.string().min(1, "Event title is required"),
+  title: z.string().min(1, "Vui lòng nhập tên sự kiện"),
   description: z.string().optional(),
   venue_name: z.string().optional(),
   venue_address: z.string().optional(),
@@ -59,8 +59,8 @@ export const createEventSchema = z.object({
 export const updateEventSchema = createEventSchema.partial();
 
 export const checkInSchema = z.object({
-  participant_name: z.string().min(1, "Full name is required"),
-  participant_phone: z.string().min(1, "Phone number is required"),
+  participant_name: z.string().min(1, "Vui lòng nhập họ và tên"),
+  participant_phone: z.string().min(1, "Vui lòng nhập số điện thoại"),
   participant_identifier: z.string().optional(),
   participant_organization: z.string().optional(),
   participant_category: z.string().optional(),
@@ -74,7 +74,7 @@ export const checkInSchema = z.object({
 });
 
 export const checkOutSchema = z.object({
-  attendance_reference: z.string().min(1, "Attendance reference is required"),
+  attendance_reference: z.string().min(1, "Thiếu mã tham chiếu điểm danh"),
   latitude: z.number(),
   longitude: z.number(),
   accuracy: z.number().positive(),
@@ -84,8 +84,8 @@ export const checkOutSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().email("Invalid email"),
-  password: z.string().min(1, "Password is required"),
+  email: z.string().email("Email không hợp lệ"),
+  password: z.string().min(1, "Vui lòng nhập mật khẩu"),
 });
 
 export const attendanceStatusUpdateSchema = z.object({

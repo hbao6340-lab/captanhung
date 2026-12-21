@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { ATTENDANCE_STATUS_LABELS, labelOf } from "@/lib/labels";
 
 type AttendanceRecord = {
   id: string;
@@ -40,7 +41,7 @@ async function fetchAttendance(params: URLSearchParams) {
   const res = await fetch(`/api/admin/attendance?${params.toString()}`, {
     cache: "no-store",
   });
-  if (!res.ok) throw new Error("Failed to load attendance");
+  if (!res.ok) throw new Error("Không thể tải danh sách điểm danh");
   return res.json();
 }
 
@@ -77,7 +78,7 @@ export default function AttendancePage() {
         totalPages: data.pagination?.totalPages ?? 0,
       }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load attendance");
+      setError(e instanceof Error ? e.message : "Không thể tải danh sách điểm danh");
     } finally {
       setLoading(false);
     }
@@ -99,28 +100,28 @@ export default function AttendancePage() {
     };
     return (
       <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${map[status] ?? "bg-gray-100 text-gray-600"}`}>
-        {status.replace(/_/g, " ")}
+        {labelOf(ATTENDANCE_STATUS_LABELS, status)}
       </span>
     );
   };
 
-  if (loading) return <div className="py-10 text-center text-gray-500">Loading attendance…</div>;
+  if (loading) return <div className="py-10 text-center text-gray-500">Đang tải danh sách điểm danh…</div>;
   if (error) return <div className="py-10 text-center text-red-600">{error}</div>;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Attendance Management</h2>
+          <h2 className="text-2xl font-bold text-gray-900">Quản lý điểm danh</h2>
           <p className="text-gray-600 mt-1">
-            View, filter, and inspect all check-in/check-out records across events.
+            Xem, lọc và kiểm tra toàn bộ bản ghi điểm danh vào/ra của các sự kiện.
           </p>
         </div>
         <Link
           href="/dashboard/events/create"
           className="rounded-lg bg-indigo-600 px-4 py-2.5 text-white font-semibold hover:bg-indigo-700"
         >
-          Create event
+          Tạo sự kiện
         </Link>
       </div>
 
@@ -130,7 +131,7 @@ export default function AttendancePage() {
           <div className="relative">
             <input
               type="search"
-              placeholder="Search participant, phone, reference…"
+              placeholder="Tìm người tham gia, số điện thoại, mã tham chiếu…"
               value={filters.search}
               onChange={(e) => {
                 setFilters({ ...filters, search: e.target.value });
@@ -140,7 +141,7 @@ export default function AttendancePage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Trạng thái</label>
             <select
               value={filters.status}
               onChange={(e) => {
@@ -149,18 +150,18 @@ export default function AttendancePage() {
               }}
               className="w-full rounded-md border border-gray-300 px-3 py-2 bg-white"
             >
-              <option value="">All statuses</option>
-              <option value="NOT_CHECKED_IN">Not Checked In</option>
-              <option value="CHECKED_IN">Checked In</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="MISSING_CHECKOUT">Missing Check-out</option>
-              <option value="FLAGGED">Flagged</option>
-              <option value="REJECTED">Rejected</option>
-              <option value="ADMIN_REVIEWED">Admin Reviewed</option>
+              <option value="">Tất cả trạng thái</option>
+              <option value="NOT_CHECKED_IN">Chưa điểm danh vào</option>
+              <option value="CHECKED_IN">Đã điểm danh vào</option>
+              <option value="COMPLETED">Hoàn tất</option>
+              <option value="MISSING_CHECKOUT">Thiếu điểm danh ra</option>
+              <option value="FLAGGED">Bị gắn cờ</option>
+              <option value="REJECTED">Bị từ chối</option>
+              <option value="ADMIN_REVIEWED">Quản trị viên đã xem xét</option>
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Event</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Sự kiện</label>
             <select
               value={filters.eventId}
               onChange={(e) => {
@@ -169,7 +170,7 @@ export default function AttendancePage() {
               }}
               className="w-full rounded-md border border-gray-300 px-3 py-2 bg-white"
             >
-              <option value="">All events</option>
+              <option value="">Tất cả sự kiện</option>
               {records.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.eventTitle ?? r.eventCode}
@@ -182,7 +183,7 @@ export default function AttendancePage() {
               onClick={load}
               className="w-full rounded-md bg-indigo-600 px-3 py-2 text-white font-sm hover:bg-indigo-700"
             >
-              Filter
+              Lọc
             </button>
           </div>
         </div>
@@ -194,14 +195,14 @@ export default function AttendancePage() {
           <table className="w-full text-sm divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Reference</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Participant</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Event</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Status</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Check-in</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Check-out</th>
-                <th className="px-4 py-3 text-left text-gray-500 font-medium">Evidence</th>
-                <th className="px-4 py-3 text-right text-gray-500 font-medium">Action</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Mã tham chiếu</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Người tham gia</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Sự kiện</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Trạng thái</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Điểm danh vào</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Điểm danh ra</th>
+                <th className="px-4 py-3 text-left text-gray-500 font-medium">Minh chứng</th>
+                <th className="px-4 py-3 text-right text-gray-500 font-medium">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -222,25 +223,25 @@ export default function AttendancePage() {
                     </td>
                     <td className="px-4 py-3">{statusBadge(r.attendanceStatus)}</td>
                     <td className="px-4 py-3 text-gray-600">
-                      {r.checkinAt ? new Date(r.checkinAt).toLocaleString() : "—"}
+                      {r.checkinAt ? new Date(r.checkinAt).toLocaleString("vi-VN") : "—"}
                       {r.checkinAccuracy != null && (
                         <div className="text-xs text-gray-400 mt-1">
-                          Acc: {r.checkinAccuracy.toFixed(1)} m
+                          Sai số: {r.checkinAccuracy.toFixed(1)} m
                         </div>
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-600">
-                      {r.checkoutAt ? new Date(r.checkoutAt).toLocaleString() : "—"}
+                      {r.checkoutAt ? new Date(r.checkoutAt).toLocaleString("vi-VN") : "—"}
                       {r.checkoutAccuracy != null && (
                         <div className="text-xs text-gray-400 mt-1">
-                          Acc: {r.checkoutAccuracy.toFixed(1)} m
+                          Sai số: {r.checkoutAccuracy.toFixed(1)} m
                         </div>
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-600">
                       {r.evidence.length > 0 ? (
                         <span className="text-xs font-medium text-green-600">
-                          {r.evidence.length} file{s(r.evidence.length)}
+                          {r.evidence.length} tệp
                         </span>
                       ) : (
                         <span className="text-xs text-gray-400">—</span>
@@ -251,7 +252,7 @@ export default function AttendancePage() {
                         href={`/dashboard/attendance/${r.id}`}
                         className="text-indigo-600 hover:underline text-sm font-medium"
                       >
-                        View
+                        Xem
                       </Link>
                     </td>
                   </tr>
@@ -259,7 +260,7 @@ export default function AttendancePage() {
               ) : (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
-                    No attendance records found.
+                    Không tìm thấy bản ghi điểm danh.
                   </td>
                 </tr>
               )}
@@ -271,7 +272,7 @@ export default function AttendancePage() {
         {pagination.totalPages > 1 && (
           <div className="px-4 py-3 border-t border-gray-200 flex items-center justify-between">
             <div className="text-sm text-gray-600">
-              Page {pagination.page} of {pagination.totalPages} &nbsp;|&nbsp; {pagination.total} records
+              Trang {pagination.page} / {pagination.totalPages} &nbsp;|&nbsp; {pagination.total} bản ghi
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -279,14 +280,14 @@ export default function AttendancePage() {
                 onClick={() => setPagination((p) => ({ ...p, page: p.page - 1 }))}
                 className="px-3 py-1 rounded-md border border-gray-300 text-sm text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
               >
-                Prev
+                Trước
               </button>
               <button
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => setPagination((p) => ({ ...p, page: p.page + 1 }))}
                 className="px-3 py-1 rounded-md border border-gray-300 text-sm text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
               >
-                Next
+                Tiếp
               </button>
             </div>
           </div>
@@ -294,8 +295,4 @@ export default function AttendancePage() {
       </div>
     </div>
   );
-}
-
-function s(n: number) {
-  return n === 1 ? "" : "s";
 }

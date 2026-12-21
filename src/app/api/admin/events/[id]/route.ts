@@ -10,7 +10,7 @@ const getEvent = withHandler(
     await requireAuth();
     const { id } = await params;
     const event = await getEventById(id);
-    if (!event) return json({ error: "Event not found" }, 404);
+    if (!event) return json({ error: "Không tìm thấy sự kiện" }, 404);
     const customFields = await listCustomFields(id);
     return json({ event: { ...event, custom_fields: customFields } });
   },
@@ -24,7 +24,7 @@ const updateEventHandler = withHandler(
     const body = await validateBody(req, updateEventSchema);
 
     const existing = await getEventById(id);
-    if (!existing) return json({ error: "Event not found" }, 404);
+    if (!existing) return json({ error: "Không tìm thấy sự kiện" }, 404);
 
     let accessCodeHash = existing.accessCodeHash;
     if (body.access_code !== undefined) {
@@ -78,9 +78,9 @@ const deleteEventHandler = withHandler(
     const user = await requireAuth();
     const { id } = await params;
     const existing = await getEventById(id);
-    if (!existing) return json({ error: "Event not found" }, 404);
+    if (!existing) return json({ error: "Không tìm thấy sự kiện" }, 404);
     if (existing.status !== "CANCELLED") {
-      return json({ error: "Archive the event before deleting it permanently." }, 409);
+      return json({ error: "Hãy lưu trữ sự kiện trước khi xóa vĩnh viễn." }, 409);
     }
 
     await repoDeleteEvent(id);

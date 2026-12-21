@@ -10,13 +10,13 @@ type Permission = { id: string; name: string; description: string | null };
 
 async function fetchRoles() {
   const res = await fetch("/api/admin/roles", { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to load roles");
+  if (!res.ok) throw new Error("Không thể tải vai trò");
   return res.json();
 }
 
 async function fetchPermissions() {
   const res = await fetch("/api/admin/permissions", { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to load permissions");
+  if (!res.ok) throw new Error("Không thể tải quyền");
   return res.json();
 }
 
@@ -34,33 +34,33 @@ export default function SettingsPage() {
         setRoles(r.roles ?? []);
         setPermissions(p.permissions ?? []);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load settings");
+        setError(e instanceof Error ? e.message : "Không thể tải cài đặt");
       } finally {
         setLoading(false);
       }
     })();
   }, []);
 
-  if (loading) return <div className="py-10 text-center text-gray-500">Loading settings…</div>;
+  if (loading) return <div className="py-10 text-center text-gray-500">Đang tải cài đặt…</div>;
   if (error) return <div className="py-10 text-center text-red-600">{error}</div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Settings</h2>
-        <p className="text-gray-600 mt-1">Configure roles, permissions, and system settings.</p>
+        <h2 className="text-2xl font-bold text-gray-900">Cài đặt</h2>
+        <p className="text-gray-600 mt-1">Cấu hình vai trò, quyền và cài đặt hệ thống.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-            <h3 className="text-sm font-bold text-gray-900 mb-4">Roles</h3>
+            <h3 className="text-sm font-bold text-gray-900 mb-4">Vai trò</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-gray-500 font-medium">Role</th>
-                    <th className="px-4 py-3 text-left text-gray-500 font-medium">Description</th>
+                    <th className="px-4 py-3 text-left text-gray-500 font-medium">Vai trò</th>
+                    <th className="px-4 py-3 text-left text-gray-500 font-medium">Mô tả</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -72,7 +72,7 @@ export default function SettingsPage() {
                       </tr>
                     ))
                   ) : (
-                    <tr><td colSpan={2} className="px-4 py-8 text-center text-gray-500">No roles.</td></tr>
+                    <tr><td colSpan={2} className="px-4 py-8 text-center text-gray-500">Không có vai trò.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -82,7 +82,7 @@ export default function SettingsPage() {
 
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-            <h3 className="text-sm font-bold text-gray-900 mb-4">Permissions</h3>
+            <h3 className="text-sm font-bold text-gray-900 mb-4">Quyền</h3>
             <div className="space-y-2">
               {permissions.length > 0 ? (
                 permissions.map((p) => (
@@ -92,31 +92,31 @@ export default function SettingsPage() {
                   </div>
                 ))
               ) : (
-                <p className="text-gray-500 text-sm">No permissions.</p>
+                <p className="text-gray-500 text-sm">Không có quyền.</p>
               )}
             </div>
           </div>
 
           <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-            <h3 className="text-sm font-bold text-gray-900 mb-4">Environment</h3>
+            <h3 className="text-sm font-bold text-gray-900 mb-4">Môi trường</h3>
             <div className="space-y-2 text-sm text-gray-600">
               <div className="flex justify-between">
-                <span>Node environment</span>
-                <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">production</span>
+                <span>Môi trường Node</span>
+                <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">sản xuất</span>
               </div>
               <div className="flex justify-between">
-                <span>App URL</span>
+                <span>URL ứng dụng</span>
                 <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded truncate max-w-xs">https://captanhung.vercel.app</span>
               </div>
             </div>
           </div>
 
           <div className="bg-amber-50 rounded-xl border border-amber-200 p-6 shadow-sm">
-            <h3 className="text-sm font-bold text-amber-800 mb-3">Security notes</h3>
+            <h3 className="text-sm font-bold text-amber-800 mb-3">Lưu ý bảo mật</h3>
             <ul className="text-sm text-amber-700 space-y-2 list-disc list-inside">
-              <li>Rotate <code className="font-mono text-xs bg-amber-100 px-1">ACCESS_TOKEN_SECRET</code> and <code className="font-mono text-xs bg-amber-100 px-1">REFRESH_TOKEN_SECRET</code> periodically.</li>
-              <li>Change the default admin password after first login.</li>
-              <li>Restrict admin access by IP at your ingress/proxy layer if needed.</li>
+              <li>Định kỳ thay đổi <code className="font-mono text-xs bg-amber-100 px-1">ACCESS_TOKEN_SECRET</code> và <code className="font-mono text-xs bg-amber-100 px-1">REFRESH_TOKEN_SECRET</code>.</li>
+              <li>Đổi mật khẩu quản trị mặc định ngay sau lần đăng nhập đầu tiên.</li>
+              <li>Hạn chế truy cập quản trị theo IP tại lớp ingress/proxy nếu cần.</li>
             </ul>
           </div>
         </div>

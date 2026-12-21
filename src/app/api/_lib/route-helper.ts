@@ -24,13 +24,13 @@ export function withHandler(handler: Handler, options?: { requireAuth?: boolean;
       if (options?.requireAuth) {
         const user = await getCurrentUser();
         if (!user) {
-          return json({ error: "Unauthenticated" }, 401);
+          return json({ error: "Chưa đăng nhập" }, 401);
         }
         if (options.permissions && options.permissions.length) {
           for (const perm of options.permissions) {
             const ok = await hasPermission(user as any, perm);
             if (!ok) {
-              return json({ error: "Forbidden" }, 403);
+              return json({ error: "Không có quyền truy cập" }, 403);
             }
           }
         }
@@ -49,10 +49,10 @@ export function withHandler(handler: Handler, options?: { requireAuth?: boolean;
           const path = issue.path.join(".");
           details[path] = [...(details[path] ?? []), issue.message];
         }
-        return json({ error: "Validation failed", details }, 400);
+        return json({ error: "Dữ liệu không hợp lệ", details }, 400);
       }
       console.error("API error:", err);
-      return json({ error: "Internal server error" }, 500);
+      return json({ error: "Lỗi hệ thống" }, 500);
     }
   };
 }
@@ -67,7 +67,7 @@ export function json(data: unknown, status = 200, init?: ResponseInit): NextResp
 
 export async function readBody<T>(req: NextRequest): Promise<T> {
   const text = await req.text();
-  if (!text) throw Object.assign(new Error("Request body is required"), { statusCode: 400 });
+  if (!text) throw Object.assign(new Error("Thiếu dữ liệu yêu cầu"), { statusCode: 400 });
   return JSON.parse(text) as T;
 }
 

@@ -9,7 +9,7 @@ const getRecord = withHandler(
     await requireAuth();
     const { id } = await params;
     const record = await getAttendanceById(id);
-    if (!record) return json({ error: "Attendance record not found" }, 404);
+    if (!record) return json({ error: "Không tìm thấy bản ghi điểm danh" }, 404);
     const [evidence, logs, cfv] = await Promise.all([
       getEvidenceForRecord(id),
       getVerificationLogsForRecord(id),
@@ -27,7 +27,7 @@ const updateRecord = withHandler(
     const body = await validateBody(req, attendanceStatusUpdateSchema);
 
     const existing = await getAttendanceById(id);
-    if (!existing) return json({ error: "Attendance record not found" }, 404);
+    if (!existing) return json({ error: "Không tìm thấy bản ghi điểm danh" }, 404);
 
     const updated = await updateAttendance(id, { attendance_status: body.attendance_status });
 

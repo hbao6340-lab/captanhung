@@ -38,7 +38,7 @@ const handler = withHandler(
 
     const contentType = req.headers.get("content-type") ?? "";
     if (!contentType.includes("multipart/form-data")) {
-      return json({ error: "Request must be multipart/form-data" }, 400);
+      return json({ error: "Yêu cầu phải có định dạng multipart/form-data" }, 400);
     }
 
     const formData = await req.formData();
@@ -59,7 +59,7 @@ const handler = withHandler(
     });
 
     const event = await getEventByCode(code);
-    if (!event) return json({ error: "Event not found" }, 404);
+    if (!event) return json({ error: "Không tìm thấy sự kiện" }, 404);
 
     await createAccessLog({ eventId: event.id, accessAttemptType: "CHECK_OUT", result: "FAILURE", ipAddress: req.headers.get("x-forwarded-for") ?? undefined, userAgent: formData.get("user_agent") as string | undefined });
 
@@ -73,21 +73,21 @@ const handler = withHandler(
     }
 
     const record = await getAttendanceByReference(parsed.attendance_reference);
-    if (!record) return json({ error: "Attendance record not found" }, 404);
-    if (record.eventId !== event.id) return json({ error: "Attendance record does not belong to this event" }, 400);
-    if (record.attendanceStatus !== "CHECKED_IN") return json({ error: "Participant is not checked in", status: record.attendanceStatus }, 409);
+    if (!record) return json({ error: "Không tìm thấy bản ghi điểm danh" }, 404);
+    if (record.eventId !== event.id) return json({ error: "Bản ghi điểm danh không thuộc sự kiện này" }, 400);
+    if (record.attendanceStatus !== "CHECKED_IN") return json({ error: "Người tham gia chưa điểm danh vào", status: record.attendanceStatus }, 409);
 
-    if (event.status !== "OPEN") return json({ error: "Event is not open", status: event.status }, 409);
+    if (event.status !== "OPEN") return json({ error: "Sự kiện chưa mở", status: event.status }, 409);
     const checkoutStart = event.checkoutStartAt ? new Date(event.checkoutStartAt) : null;
     const checkoutEnd = event.checkoutEndAt ? new Date(event.checkoutEndAt) : null;
-    if (!checkoutStart || !checkoutEnd) return json({ error: "Check-out window is not configured for this event" }, 409);
-    if (now < checkoutStart || now > checkoutEnd) return json({ error: "Check-out window is not currently open", stage: "checkout" }, 409);
+    if (!checkoutStart || !checkoutEnd) return json({ error: "Sự kiện chưa cấu hình khung giờ điểm danh ra" }, 409);
+    if (now < checkoutStart || now > checkoutEnd) return json({ error: "Chưa đến hoặc đã hết khung giờ điểm danh ra", stage: "checkout" }, 409);
 
     const gpsErrors: string[] = [];
-    if (!isValidCoordinate(latitude, longitude)) gpsErrors.push("Invalid GPS coordinates");
-    if (!isGpsFresh(gps_timestamp, MAX_GPS_AGE_MS)) gpsErrors.push("GPS reading is stale. Please capture a fresh location.");
+    if (!isValidCoordinate(latitude, longitude)) gpsErrors.push("Tọa độ GPS không hợp lệ");
+    if (!isGpsFresh(gps_timestamp, MAX_GPS_AGE_MS)) gpsErrors.push("Dữ liệu GPS đã cũ. Vui lòng lấy lại vị trí mới.");
     if (accuracy > event.gpsAccuracyThresholdMeters) {
-      gpsErrors.push(`GPS accuracy (${accuracy.toFixed(1)} m) exceeds the required threshold (${event.gpsAccuracyThresholdMeters} m).`);
+      gpsErrors.push(`Độ chính xác GPS (${accuracy.toFixed(1)} m) vượt ngưỡng cho phép (${event.gpsAccuracyThresholdMeters} m).`);
     }
 
     let geofenceWithin = false;
@@ -100,13 +100,13 @@ const handler = withHandler(
       distanceMeters = d;
       geofenceResult = event.requireGeofence ? (within ? "PASSED" : "FAILED") : "SKIPPED";
       if (event.requireGeofence && !within) {
-        gpsErrors.push(`You are outside the permitted radius (${d.toFixed(0)} m from the event location).`);
+        gpsErrors.push(`Bạn đang nằm ngoài bán kính cho phép (cách địa điểm sự kiện ${d.toFixed(0)} m).`);
       }
     }
 
     const verificationStatus = gpsErrors.length === 0 ? "PASSED" : "FAILED";
     if (verificationStatus === "FAILED") {
-      return json({ error: "GPS verification failed", details: gpsErrors, verification: { status: "FAILED", geofence: geofenceResult, distanceMeters, accuracy } }, 400);
+      return json({ error: "Xác thực GPS không đạt", details: gpsErrors, verification: { status: "FAILED", geofence: geofenceResult, distanceMeters, accuracy } }, 400);
     }
 
     const evidenceRequired = event.requireCheckoutEvidence === "MANDATORY";
@@ -118,13 +118,13 @@ const handler = withHandler(
 
     if (evidenceRequired) {
       if (!uploadedFile || uploadedFile.size === 0) {
-        return json({ error: "Check-out evidence (photo) is required" }, 400);
+        return json({ error: "Bắt buộc có ảnh minh chứng điểm danh ra" }, 400);
       }
       const validation = validateFile(uploadedFile);
       if (!validation.ok) return json({ error: validation.error }, 400);
       const buffer = await readFileBuffer(uploadedFile);
       if (buffer.length > Number(process.env.UPLOAD_LIMIT_BYTES ?? 10 * 1024 * 1024)) {
-        return json({ error: "File too large" }, 400);
+        return json({ error: "Tệp quá lớn" }, 400);
       }
       const stored = await storeFile({ buffer, storageKey: `evidence/${event.id}/${record.id}/CHECK_OUT/${Date.now().toString(36)}`, mimeType: validation.file.mimeType, eventId: event.id });
       storageKey = stored.key;

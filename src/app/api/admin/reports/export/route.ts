@@ -114,7 +114,7 @@ const handler = withHandler(
       doc.end();
       await new Promise((res) => stream.on("finish", res));
     } else {
-      return json({ error: "Unsupported format" }, 400);
+      return json({ error: "Định dạng không được hỗ trợ" }, 400);
     }
 
     await createReportExport({ eventId: parsed.event_id ?? null, format: parsed.format, filePath, rowCount: rows.length, createdBy: user.id });

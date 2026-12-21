@@ -16,13 +16,13 @@ import { createAuditLog } from "@/db/repository";
 const handler = withHandler(
   async (req: NextRequest) => {
     const refreshToken = await getRefreshTokenFromCookies();
-    if (!refreshToken) return json({ error: "No refresh token" }, 401);
+    if (!refreshToken) return json({ error: "Thiếu mã làm mới phiên đăng nhập" }, 401);
 
     const payload = decodeRefreshToken(refreshToken);
-    if (!payload) return json({ error: "Invalid refresh token" }, 401);
+    if (!payload) return json({ error: "Mã làm mới phiên đăng nhập không hợp lệ" }, 401);
 
     const user = await getUserById(payload.userId);
-    if (!user || user.status !== "active") return json({ error: "User not active" }, 403);
+    if (!user || user.status !== "active") return json({ error: "Người dùng không hoạt động" }, 403);
 
     const newAccess = createAccessToken({ userId: user.id, email: user.email, role: payload.role });
     const newRefresh = createRefreshToken({ userId: user.id, email: user.email, role: payload.role });

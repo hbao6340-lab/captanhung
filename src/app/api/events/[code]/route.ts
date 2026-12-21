@@ -9,7 +9,7 @@ const getEvent = withHandler(async (req: NextRequest, { params }: any) => {
 
   const event = await getEventByCode(code);
   // Archived (CANCELLED) events are removed from public access.
-  if (!event || event.status === "CANCELLED") return json({ error: "Event not found" }, 404);
+  if (!event || event.status === "CANCELLED") return json({ error: "Không tìm thấy sự kiện" }, 404);
 
   const customFields = await listCustomFields(event.id);
 

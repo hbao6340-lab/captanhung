@@ -71,7 +71,7 @@ const createEventHandler = withHandler(
       attempts++;
     }
     if (existing) {
-      return json({ error: "Unable to generate a unique event code" }, 409);
+      return json({ error: "Không thể tạo mã sự kiện duy nhất" }, 409);
     }
 
     let accessCodeHash: string | undefined;

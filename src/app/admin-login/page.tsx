@@ -20,7 +20,7 @@ export default function LoginPage() {
       const res = await postJson("/api/auth/login", { email, password });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.error || "Login failed");
+        setError(data.error || "Đăng nhập thất bại");
         setLoading(false);
         return;
       }
@@ -29,7 +29,7 @@ export default function LoginPage() {
       router.push(next);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error ? err.message : "Đăng nhập thất bại");
       setLoading(false);
     }
   }
@@ -45,7 +45,7 @@ export default function LoginPage() {
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
           <Brand href="/" theme="dark" />
           <div>
-            <h1 className="text-lg font-bold text-white">Administrator sign in</h1>
+            <h1 className="text-lg font-bold text-white">Đăng nhập quản trị</h1>
             <p className="mt-1 text-xs text-slate-400">
               Hệ thống kiểm tra quân số — Công an phường Tân Hưng
             </p>
@@ -61,7 +61,7 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="email" className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Email address
+              Địa chỉ email
             </label>
             <input
               id="email"
@@ -75,7 +75,7 @@ export default function LoginPage() {
           </div>
           <div className="space-y-2">
             <label htmlFor="password" className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Password
+              Mật khẩu
             </label>
             <input
               id="password"
@@ -92,12 +92,12 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-[0_0_28px_-8px_rgba(34,211,238,0.9)] transition hover:from-cyan-400 hover:to-blue-500 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-cyan-400/40"
           >
-            {loading ? "Signing in…" : "Sign in"}
+            {loading ? "Đang đăng nhập…" : "Đăng nhập"}
           </button>
         </form>
 
         <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-500">
-          Default: admin@captanhung.local / Admin@123456 (change in production)
+          Mặc định: admin@captanhung.local / Admin@123456 (hãy đổi khi triển khai thật)
         </p>
 
         <p className="mt-4 border-t border-white/10 pt-4 text-center text-[11px] text-slate-500">

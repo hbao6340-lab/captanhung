@@ -24,7 +24,7 @@ type AuditLog = {
 
 async function fetchAuditLogs(params: URLSearchParams) {
   const res = await fetch(`/api/admin/audit-logs?${params.toString()}`, { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to load audit logs");
+  if (!res.ok) throw new Error("Không thể tải nhật ký hoạt động");
   return res.json();
 }
 
@@ -47,28 +47,28 @@ export default function AuditLogsPage() {
         setLogs(data.logs ?? []);
         setPagination((p) => ({ ...p, total: data.pagination?.total ?? 0, totalPages: data.pagination?.totalPages ?? 0 }));
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load audit logs");
+        setError(e instanceof Error ? e.message : "Không thể tải nhật ký hoạt động");
       } finally {
         setLoading(false);
       }
     })();
   }, [pagination.page, pagination.pageSize, search]);
 
-  if (loading) return <div className="py-10 text-center text-gray-500">Loading audit logs…</div>;
+  if (loading) return <div className="py-10 text-center text-gray-500">Đang tải nhật ký hoạt động…</div>;
   if (error) return <div className="py-10 text-center text-red-600">{error}</div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Audit Logs</h2>
-        <p className="text-gray-600 mt-1">Full audit trail of administrator actions and system events.</p>
+        <h2 className="text-2xl font-bold text-gray-900">Nhật ký hoạt động</h2>
+        <p className="text-gray-600 mt-1">Toàn bộ lịch sử thao tác của quản trị viên và các sự kiện hệ thống.</p>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm mb-4">
         <div className="relative">
           <input
             type="search"
-            placeholder="Search action, entity type, or actor…"
+            placeholder="Tìm thao tác, loại đối tượng hoặc người thực hiện…"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -83,21 +83,21 @@ export default function AuditLogsPage() {
         <table className="w-full text-sm divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Time</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Actor</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Action</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Entity</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">Entity ID</th>
-              <th className="px-4 py-3 text-left text-gray-500 font-medium">IP Address</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Thời gian</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Người thực hiện</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Thao tác</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Đối tượng</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">ID đối tượng</th>
+              <th className="px-4 py-3 text-left text-gray-500 font-medium">Địa chỉ IP</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
             {logs.length > 0 ? (
               logs.map((l) => (
                 <tr key={l.id}>
-                  <td className="px-4 py-3 text-gray-600 font-mono text-xs">{new Date(l.createdAt).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-gray-600 font-mono text-xs">{new Date(l.createdAt).toLocaleString("vi-VN")}</td>
                   <td className="px-4 py-3 text-gray-800">
-                    <div>{l.actor?.fullName ?? "System"}</div>
+                    <div>{l.actor?.fullName ?? "Hệ thống"}</div>
                     <div className="text-xs text-gray-500">{l.actor?.email ?? "—"}</div>
                   </td>
                   <td className="px-4 py-3 text-gray-600">{l.action}</td>
@@ -107,7 +107,7 @@ export default function AuditLogsPage() {
                 </tr>
               ))
             ) : (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">No audit logs found.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">Không tìm thấy nhật ký hoạt động.</td></tr>
             )}
           </tbody>
         </table>

@@ -12,8 +12,8 @@ const handler = withHandler(
     const user = await requireAuth();
     const { id } = await params;
     const event = await getEventById(id);
-    if (!event) return json({ error: "Event not found" }, 404);
-    if (event.status !== "CANCELLED") return json({ error: "Event is not archived" }, 409);
+    if (!event) return json({ error: "Không tìm thấy sự kiện" }, 404);
+    if (event.status !== "CANCELLED") return json({ error: "Sự kiện chưa được lưu trữ" }, 409);
 
     const updated = await updateEvent(id, { status: "DRAFT", closed_at: null });
     await createAuditLog({

@@ -13,17 +13,17 @@ const handler = withHandler(
     const user = await getUserByEmail(email);
     if (!user) {
       await createAuditLog({ action: "AUTH_LOGIN_FAILED", entityType: "User", entityId: email, newValues: { reason: "user_not_found" } });
-      return json({ error: "Invalid email or password" }, 401);
+      return json({ error: "Email hoặc mật khẩu không đúng" }, 401);
     }
 
     const ok = await verifyPassword(password, user.passwordHash);
     if (!ok) {
       await createAuditLog({ action: "AUTH_LOGIN_FAILED", entityType: "User", entityId: user.id, newValues: { reason: "wrong_password" } });
-      return json({ error: "Invalid email or password" }, 401);
+      return json({ error: "Email hoặc mật khẩu không đúng" }, 401);
     }
 
     if (user.status !== "active") {
-      return json({ error: "Account is not active" }, 403);
+      return json({ error: "Tài khoản không ở trạng thái hoạt động" }, 403);
     }
 
     const payload = { userId: user.id, email: user.email };

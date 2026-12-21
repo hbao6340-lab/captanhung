@@ -3,14 +3,14 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 
 const NAV: { label: string; href: string }[] = [
-  { label: "Overview", href: "/dashboard" },
-  { label: "Events", href: "/dashboard/events" },
-  { label: "Attendance", href: "/dashboard/attendance" },
-  { label: "Evidence review", href: "/dashboard/evidence" },
-  { label: "Reports", href: "/dashboard/reports" },
-  { label: "Administrators", href: "/dashboard/users" },
-  { label: "Audit logs", href: "/dashboard/audit-logs" },
-  { label: "Settings", href: "/dashboard/settings" },
+  { label: "Tổng quan", href: "/dashboard" },
+  { label: "Sự kiện", href: "/dashboard/events" },
+  { label: "Điểm danh", href: "/dashboard/attendance" },
+  { label: "Duyệt minh chứng", href: "/dashboard/evidence" },
+  { label: "Báo cáo", href: "/dashboard/reports" },
+  { label: "Quản trị viên", href: "/dashboard/users" },
+  { label: "Nhật ký hoạt động", href: "/dashboard/audit-logs" },
+  { label: "Cài đặt", href: "/dashboard/settings" },
 ];
 
 const currentHref = (): string => {

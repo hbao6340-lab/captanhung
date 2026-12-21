@@ -72,14 +72,14 @@ export function validateFile(file: File): { ok: true; file: ValidatedFile } | { 
   const name = file.name;
   const ext = name.lastIndexOf(".") === -1 ? "" : name.slice(name.lastIndexOf(".")).toLowerCase();
   if (!ALLOWED_EXTENSIONS.has(ext)) {
-    return { ok: false, error: `Unsupported file extension "${ext}". Allowed: .jpg, .jpeg, .png, .webp` };
+    return { ok: false, error: `Định dạng tệp không được hỗ trợ "${ext}". Chỉ cho phép: .jpg, .jpeg, .png, .webp` };
   }
   if (file.size > MAX_FILE_SIZE) {
-    return { ok: false, error: `File too large. Maximum size is ${Math.round(MAX_FILE_SIZE / 1024 / 1024)} MB.` };
+    return { ok: false, error: `Tệp quá lớn. Dung lượng tối đa là ${Math.round(MAX_FILE_SIZE / 1024 / 1024)} MB.` };
   }
   const mime = file.type?.toLowerCase() ?? "";
   if (!ALLOWED_MIME_TYPES.has(mime)) {
-    return { ok: false, error: `Unsupported MIME type "${mime}". Allowed: image/jpeg, image/png, image/webp.` };
+    return { ok: false, error: `Kiểu MIME không được hỗ trợ "${mime}". Chỉ cho phép: image/jpeg, image/png, image/webp.` };
   }
   return { ok: true, file: file as unknown as ValidatedFile };
 }

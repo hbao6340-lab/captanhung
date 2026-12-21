@@ -8,7 +8,7 @@ const handler = withHandler(
     const user = await requireAuth();
     const { id } = await params;
     const event = await getEventById(id);
-    if (!event) return json({ error: "Event not found" }, 404);
+    if (!event) return json({ error: "Không tìm thấy sự kiện" }, 404);
 
     const updated = await updateEvent(id, { status: "CLOSED", closed_at: new Date() });
     await createAuditLog({ actorUserId: user.id, action: "EVENT_CLOSE", entityType: "Event", entityId: id, newValues: { status: "CLOSED" } });

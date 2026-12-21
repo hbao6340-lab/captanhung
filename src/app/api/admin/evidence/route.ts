@@ -9,13 +9,13 @@ const handler = withHandler(
     await requireAuth();
     const { searchParams } = new URL(req.url);
     const storageKey = searchParams.get("key") ?? "";
-    if (!storageKey) return json({ error: "Missing storage key" }, 400);
+    if (!storageKey) return json({ error: "Thiếu khóa lưu trữ" }, 400);
 
     const evidence = await getEvidenceByStorageKey(storageKey);
-    if (!evidence) return json({ error: "Evidence not found" }, 404);
+    if (!evidence) return json({ error: "Không tìm thấy minh chứng" }, 404);
 
     const file = await getFileBuffer(storageKey);
-    if (!file) return json({ error: "File not available" }, 404);
+    if (!file) return json({ error: "Không có tệp" }, 404);
 
     return new NextResponse(new Blob([new Uint8Array(file.buffer)]), {
       status: 200,

@@ -6,14 +6,14 @@ import Brand from "@/components/Brand";
 import LogoutButton from "@/components/LogoutButton";
 
 const NAV: { label: string; href: string }[] = [
-  { label: "Overview", href: "/dashboard" },
-  { label: "Events", href: "/dashboard/events" },
-  { label: "Attendance", href: "/dashboard/attendance" },
-  { label: "Evidence review", href: "/dashboard/evidence" },
-  { label: "Reports", href: "/dashboard/reports" },
-  { label: "Administrators", href: "/dashboard/users" },
-  { label: "Audit logs", href: "/dashboard/audit-logs" },
-  { label: "Settings", href: "/dashboard/settings" },
+  { label: "Tổng quan", href: "/dashboard" },
+  { label: "Sự kiện", href: "/dashboard/events" },
+  { label: "Điểm danh", href: "/dashboard/attendance" },
+  { label: "Duyệt minh chứng", href: "/dashboard/evidence" },
+  { label: "Báo cáo", href: "/dashboard/reports" },
+  { label: "Quản trị viên", href: "/dashboard/users" },
+  { label: "Nhật ký hoạt động", href: "/dashboard/audit-logs" },
+  { label: "Cài đặt", href: "/dashboard/settings" },
 ];
 
 const isActive = (href: string) =>
@@ -31,11 +31,11 @@ export default function MobileNav({
       {/* Hamburger toggle button — rendered in the header flow */}
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Close menu" : "Open menu"}
+        aria-label={open ? "Đóng menu" : "Mở menu"}
         aria-expanded={open}
         className="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
       >
-        <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+        <span className="sr-only">{open ? "Đóng menu" : "Mở menu"}</span>
         {open ? (
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -52,7 +52,7 @@ export default function MobileNav({
         className={`fixed inset-0 z-50 flex ${
           open ? "translate-x-0" : "translate-x-full"
         } transition-transform duration-300 ease-in-out md:hidden`}
-        aria-label="Navigation drawer"
+        aria-label="Trình đơn điều hướng"
         aria-modal={open ? "true" : undefined}
         role={open ? "dialog" : undefined}
       >
@@ -65,7 +65,7 @@ export default function MobileNav({
             <Brand href="/dashboard" theme="light" compact />
             <button
               onClick={() => setOpen(false)}
-              aria-label="Close menu"
+              aria-label="Đóng menu"
               className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -125,7 +125,7 @@ export default function MobileNav({
                 onClick={() => setOpen(false)}
                 className="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-indigo-600"
               >
-                Sign in
+                Đăng nhập
               </a>
             )}
           </div>

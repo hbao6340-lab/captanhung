@@ -18,7 +18,7 @@ const getUser = withHandler(
     await requireAuth();
     const { id } = await params;
     const user = await getUserById(id);
-    if (!user) return json({ error: "User not found" }, 404);
+    if (!user) return json({ error: "Không tìm thấy người dùng" }, 404);
     return json({ user });
   },
   { requireAuth: true }
@@ -30,11 +30,11 @@ const updateUserHandler = withHandler(
     const { id } = await params;
     const body = await validateBody(req, updateUserSchema);
     const existing = await getUserById(id);
-    if (!existing) return json({ error: "User not found" }, 404);
+    if (!existing) return json({ error: "Không tìm thấy người dùng" }, 404);
 
     if (body.email && body.email !== existing.email) {
       const taken = await getUserByEmail(body.email);
-      if (taken) return json({ error: "Email already in use" }, 409);
+      if (taken) return json({ error: "Email đã được sử dụng" }, 409);
     }
 
     const data: Record<string, any> = {};
