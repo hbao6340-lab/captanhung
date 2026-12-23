@@ -15,7 +15,7 @@ import { withTx } from "@/db/index";
 import * as schema from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isValidCoordinate, isWithinGeofence, isGpsFresh } from "@/lib/gps";
-import { validateFile, readFileBuffer, storeFile } from "@/lib/storage";
+import { validateFile, readFileBuffer, storeFile, isInlineStorageKey } from "@/lib/storage";
 import { z } from "zod";
 
 const { attendanceRecords: schemaAttendances, attendanceVerificationLogs: schemaVerificationLogs, attendanceEvidence: schemaEvidence } = schema;
@@ -115,6 +115,7 @@ const handler = withHandler(
     let storageKey: string | null = null;
     let mimeType: string | null = null;
     let fileSize: number | null = null;
+    let originalFilename: string | null = null;
 
     if (evidenceRequired && (!uploadedFile || uploadedFile.size === 0)) {
       return json({ error: "Bắt buộc có ảnh minh chứng điểm danh ra" }, 400);
@@ -127,10 +128,24 @@ const handler = withHandler(
       if (buffer.length > Number(process.env.UPLOAD_LIMIT_BYTES ?? 10 * 1024 * 1024)) {
         return json({ error: "Tệp quá lớn" }, 400);
       }
-      const stored = await storeFile({ buffer, storageKey: `evidence/${event.id}/${record.id}/CHECK_OUT/${Date.now().toString(36)}`, mimeType: validation.file.mimeType, eventId: event.id });
+      const extFromName = validation.file.originalFilename.match(/\.(jpe?g|png|webp)$/i)?.[0]?.toLowerCase();
+      const ext =
+        extFromName ||
+        (validation.file.mimeType === "image/png"
+          ? ".png"
+          : validation.file.mimeType === "image/webp"
+            ? ".webp"
+            : ".jpg");
+      const stored = await storeFile({
+        buffer,
+        storageKey: `evidence/${event.id}/${record.id}/CHECK_OUT/${Date.now().toString(36)}${ext}`,
+        mimeType: validation.file.mimeType,
+        eventId: event.id,
+      });
       storageKey = stored.key;
       mimeType = validation.file.mimeType;
       fileSize = buffer.length;
+      originalFilename = validation.file.originalFilename;
       evidenceStored = true;
     }
 
@@ -170,7 +185,7 @@ const handler = withHandler(
           attendanceRecordId: rec.id,
           stage: "CHECK_OUT",
           storageKey: storageKey,
-          originalFilename: uploadedFile?.name ?? null,
+          originalFilename: originalFilename,
           mimeType: mimeType ?? undefined,
           fileSize: fileSize ?? undefined,
           reviewStatus: "PENDING",
@@ -189,7 +204,14 @@ const handler = withHandler(
       checkout_at: updated.checkoutAt,
       attendance_duration_seconds: durationSeconds,
       verification: { status: verificationStatus, geofence: geofenceResult, distanceMeters, accuracy },
-      evidence: evidenceStored ? { stored: true, storage_key: storageKey, mime_type: mimeType, size: fileSize } : { stored: false, required: evidenceRequired },
+      evidence: evidenceStored
+        ? {
+            stored: true,
+            storage_key: storageKey && isInlineStorageKey(storageKey) ? "inline" : storageKey,
+            mime_type: mimeType,
+            size: fileSize,
+          }
+        : { stored: false, required: evidenceRequired },
     });
   },
   { requireAuth: false }

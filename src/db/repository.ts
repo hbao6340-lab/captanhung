@@ -364,7 +364,13 @@ export async function countAttendance({ eventId, search, status }: AttendanceFil
 }
 
 export async function getEvidenceForRecord(attendanceRecordId: string) {
-  return getDbInst().select().from(schema.attendanceEvidence).where(eq(schema.attendanceEvidence.attendanceRecordId, attendanceRecordId)).orderBy(desc(schema.attendanceEvidence.uploadedAt));
+  const rows = await getDbInst().select().from(schema.attendanceEvidence).where(eq(schema.attendanceEvidence.attendanceRecordId, attendanceRecordId)).orderBy(desc(schema.attendanceEvidence.uploadedAt));
+  // Inline evidence stores the full base64 payload in storage_key; never send
+  // that payload to clients — the protected evidence API resolves it by id.
+  return rows.map((r) => ({
+    ...r,
+    storageKey: r.storageKey.startsWith("inline:") ? "inline" : r.storageKey,
+  }));
 }
 
 export async function getVerificationLogsForRecord(attendanceRecordId: string) {
@@ -399,6 +405,11 @@ export async function updateEvidenceReview(id: string, data: { reviewStatus: str
 
 export async function getEvidenceByStorageKey(storageKey: string) {
   const [row] = await getDbInst().select().from(schema.attendanceEvidence).where(eq(schema.attendanceEvidence.storageKey, storageKey)).limit(1);
+  return row ?? null;
+}
+
+export async function getEvidenceById(id: string) {
+  const [row] = await getDbInst().select().from(schema.attendanceEvidence).where(eq(schema.attendanceEvidence.id, id)).limit(1);
   return row ?? null;
 }
 

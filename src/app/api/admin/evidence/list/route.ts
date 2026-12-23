@@ -56,7 +56,7 @@ const handler = withHandler(
       id: r.evidence.id,
       attendance_record_id: r.evidence.attendanceRecordId,
       stage: r.evidence.stage,
-      storage_key: r.evidence.storageKey,
+      storage_key: r.evidence.storageKey.startsWith("inline:") ? "inline" : r.evidence.storageKey,
       original_filename: r.evidence.originalFilename,
       mime_type: r.evidence.mimeType,
       file_size: r.evidence.fileSize,

@@ -351,7 +351,7 @@ export default function AttendanceDetailPage({ params }: { params: Promise<{ id:
                 </div>
                 <div className="flex items-center justify-end gap-2">
                   <a
-                    href={`/api/admin/evidence?key=${encodeURIComponent(e.storageKey)}`}
+                    href={`/api/admin/evidence?id=${encodeURIComponent(e.id)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-indigo-600 hover:underline"

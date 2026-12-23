@@ -137,7 +137,7 @@ export default function EvidencePage() {
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden">
                         {e.mime_type?.startsWith("image") ? (
-                          <img src={`/api/admin/evidence?key=${encodeURIComponent(e.storage_key)}`} alt="Minh chứng" className="w-full h-full object-cover" />
+                          <img src={`/api/admin/evidence?id=${encodeURIComponent(e.id)}`} alt="Minh chứng" className="w-full h-full object-cover" />
                         ) : (
                           <span className="text-gray-400 text-xs">📄</span>
                         )}
@@ -162,7 +162,7 @@ export default function EvidencePage() {
                   <td className="px-4 py-3 text-gray-600">{new Date(e.uploaded_at).toLocaleString("vi-VN")}</td>
                   <td className="px-4 py-3 text-right">
                     <Link
-                      href={`/api/admin/evidence?key=${encodeURIComponent(e.storage_key)}`}
+                      href={`/api/admin/evidence?id=${encodeURIComponent(e.id)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-indigo-600 hover:underline text-sm"
