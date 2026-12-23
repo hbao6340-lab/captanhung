@@ -55,6 +55,14 @@ const handler = withHandler(
       return json({ error: "Chưa đến hoặc đã hết khung giờ điểm danh vào", stage: "checkin" }, 409);
     }
 
+    if (idempotency_key) {
+      const existing = await checkIdempotency(idempotency_key);
+      if (existing) {
+        await logAudit({ actorUserId: undefined, action: "ATTENDANCE_CHECK_IN_IDEMPOTENT_REPLAY", entityType: "AttendanceRecord", entityId: existing.id, newValues: { reference: existing.attendanceReference } });
+        return json({ status: "replayed", attendance_reference: existing.attendanceReference, attendance_status: existing.attendanceStatus, checkin_at: existing.checkinAt });
+      }
+    }
+
     if (event.maxAttendance) {
       const count = await countAttendanceByEvent(event.id);
       if (count >= event.maxAttendance) {
@@ -66,14 +74,6 @@ const handler = withHandler(
       const existingCount = await countAttendanceByEventPhone(event.id, participant_phone);
       if (existingCount > 0) {
         return json({ error: "Số điện thoại này đã có bản ghi điểm danh vào", reference: null }, 409);
-      }
-    }
-
-    if (idempotency_key) {
-      const existing = await checkIdempotency(idempotency_key);
-      if (existing) {
-        await logAudit({ actorUserId: undefined, action: "ATTENDANCE_CHECK_IN_IDEMPOTENT_REPLAY", entityType: "AttendanceRecord", entityId: existing.id, newValues: { reference: existing.attendanceReference } });
-        return json({ status: "replayed", attendance_reference: existing.attendanceReference, attendance_status: existing.attendanceStatus, checkin_at: existing.checkinAt });
       }
     }
 

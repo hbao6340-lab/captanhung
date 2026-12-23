@@ -36,8 +36,8 @@ const updateEventHandler = withHandler(
       description: body.description,
       venue_name: body.venue_name,
       venue_address: body.venue_address,
-      latitude: body.latitude ?? null,
-      longitude: body.longitude ?? null,
+      latitude: body.latitude,
+      longitude: body.longitude,
       geofence_radius_meters: body.geofence_radius_meters,
       checkin_start_at: body.checkin_start_at ? new Date(body.checkin_start_at) : undefined,
       checkin_end_at: body.checkin_end_at ? new Date(body.checkin_end_at) : undefined,
@@ -54,7 +54,7 @@ const updateEventHandler = withHandler(
       require_checkout_evidence: body.require_checkout_evidence,
       evidence_mode: body.require_checkout_evidence,
       allow_multiple_attendance: body.allow_multiple_attendance,
-      max_attendance: body.max_attendance ?? null,
+      max_attendance: body.max_attendance,
     });
 
     if (body.custom_fields) {

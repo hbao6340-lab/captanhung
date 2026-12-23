@@ -125,8 +125,9 @@ export default function CreateEventPage() {
             <input value={form.longitude} onChange={e => setForm({...form, longitude: e.target.value})} className="rounded-md border border-gray-300 px-3 py-2 text-gray-900" />
           </div>
           <div className="space-y-3">
-            <label className="text-sm font-medium text-gray-900">Bán kính vùng cho phép (m)</label>
-            <input value={form.geofence_radius_meters} onChange={e => setForm({...form, geofence_radius_meters: e.target.value})} className="rounded-md border border-gray-300 px-3 py-2 text-gray-900" />
+            <label className="text-sm font-medium text-gray-900">Bán kính cho phép (grace) (m)</label>
+            <input type="number" min={1} max={50000} value={form.geofence_radius_meters} onChange={e => setForm({...form, geofence_radius_meters: e.target.value})} className="rounded-md border border-gray-300 px-3 py-2 text-gray-900" />
+            <p className="text-xs text-gray-500">Người tham gia phải ở trong bán kính này (tính từ vị trí sự kiện) mới được điểm danh.</p>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -173,7 +174,7 @@ export default function CreateEventPage() {
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.require_gps_checkout === "true"} onChange={e => setForm({...form, require_gps_checkout: e.target.checked ? "true" : "false"})} /> Yêu cầu GPS khi điểm danh ra</label>
           </div>
           <div className="space-y-3">
-            <label className="flex items-center gap-2"><input type="checkbox" checked={form.require_geofence === "true"} onChange={e => setForm({...form, require_geofence: e.target.checked ? "true" : "false"})} /> Yêu cầu vùng cho phép</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={form.require_geofence === "true"} onChange={e => setForm({...form, require_geofence: e.target.checked ? "true" : "false"})} /> Yêu cầu vùng cho phép (grace)</label>
           </div>
           <div className="space-y-3">
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.require_checkout_evidence === "MANDATORY"} onChange={e => setForm({...form, require_checkout_evidence: e.target.checked ? "MANDATORY" : "NONE"})} /> Yêu cầu ảnh minh chứng điểm danh ra</label>

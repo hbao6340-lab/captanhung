@@ -116,10 +116,11 @@ const handler = withHandler(
     let mimeType: string | null = null;
     let fileSize: number | null = null;
 
-    if (evidenceRequired) {
-      if (!uploadedFile || uploadedFile.size === 0) {
-        return json({ error: "Bắt buộc có ảnh minh chứng điểm danh ra" }, 400);
-      }
+    if (evidenceRequired && (!uploadedFile || uploadedFile.size === 0)) {
+      return json({ error: "Bắt buộc có ảnh minh chứng điểm danh ra" }, 400);
+    }
+
+    if (uploadedFile && uploadedFile.size > 0) {
       const validation = validateFile(uploadedFile);
       if (!validation.ok) return json({ error: validation.error }, 400);
       const buffer = await readFileBuffer(uploadedFile);

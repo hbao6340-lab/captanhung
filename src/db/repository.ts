@@ -250,6 +250,32 @@ export async function getAttendanceByIdempotencyKey(key: string) {
   return row ?? null;
 }
 
+/**
+ * Find attendance records for an event by name, reference, phone or identifier.
+ * Used by the public checkout lookup step to confirm whether a participant checked in.
+ */
+export async function searchEventAttendance(eventId: string, query: string) {
+  const q = query.trim();
+  if (!q) return [];
+  const pattern = `%${q}%`;
+  return getDbInst()
+    .select()
+    .from(schema.attendanceRecords)
+    .where(
+      and(
+        eq(schema.attendanceRecords.eventId, eventId),
+        or(
+          ilike(schema.attendanceRecords.attendanceReference, pattern),
+          ilike(schema.attendanceRecords.participantName, pattern),
+          ilike(schema.attendanceRecords.participantPhone, pattern),
+          ilike(schema.attendanceRecords.participantIdentifier, pattern)
+        )
+      )
+    )
+    .orderBy(desc(schema.attendanceRecords.createdAt))
+    .limit(10);
+}
+
 export async function countAttendanceByEventPhone(eventId: string, phone: string) {
   const [{ count }] = await getDbInst()
     .select({ count: countRows() })

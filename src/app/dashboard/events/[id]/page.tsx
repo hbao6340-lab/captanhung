@@ -30,6 +30,12 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const [event, setEvent] = useState<any>(null);
   const [records, setRecords] = useState<RecordRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [graceRadius, setGraceRadius] = useState("100");
+  const [gpsAccuracy, setGpsAccuracy] = useState("20");
+  const [requireGeofence, setRequireGeofence] = useState(true);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsMessage, setSettingsMessage] = useState<string | null>(null);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -38,7 +44,13 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
           fetch(`/api/admin/events/${id}`, { cache: "no-store" }),
           fetch(`/api/admin/events/${id}/attendance`, { cache: "no-store" }),
         ]);
-        if (evRes.ok) setEvent(await evRes.json());
+        if (evRes.ok) {
+          const data = await evRes.json();
+          setEvent(data);
+          if (data.event?.geofenceRadiusMeters != null) setGraceRadius(String(data.event.geofenceRadiusMeters));
+          if (data.event?.gpsAccuracyThresholdMeters != null) setGpsAccuracy(String(data.event.gpsAccuracyThresholdMeters));
+          if (typeof data.event?.requireGeofence === "boolean") setRequireGeofence(data.event.requireGeofence);
+        }
         if (recRes.ok) {
           const data = await recRes.json();
           setRecords(data.records ?? []);
@@ -48,6 +60,47 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
       }
     })();
   }, [id]);
+
+  async function handleSaveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setSettingsMessage(null);
+    setSettingsError(null);
+    const radius = Number(graceRadius);
+    const accuracy = Number(gpsAccuracy);
+    if (!Number.isFinite(radius) || radius <= 0) {
+      setSettingsError("Bán kính cho phép (grace) phải là số dương.");
+      return;
+    }
+    if (!Number.isFinite(accuracy) || accuracy <= 0) {
+      setSettingsError("Ngưỡng sai số GPS phải là số dương.");
+      return;
+    }
+    setSavingSettings(true);
+    try {
+      const res = await fetch(`/api/admin/events/${id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          geofence_radius_meters: Math.round(radius),
+          gps_accuracy_threshold_meters: Math.round(accuracy),
+          require_geofence: requireGeofence,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSettingsError(data.error || "Không thể cập nhật cấu hình GPS.");
+        return;
+      }
+      if (data.event) {
+        setEvent((prev: any) => (prev ? { ...prev, event: { ...prev.event, ...data.event } } : prev));
+      }
+      setSettingsMessage("Đã cập nhật cấu hình GPS.");
+    } catch {
+      setSettingsError("Không thể kết nối máy chủ.");
+    } finally {
+      setSavingSettings(false);
+    }
+  }
 
   if (loading) return <div className="py-8 text-center text-gray-500">Đang tải…</div>;
   if (!event) return <div className="py-8 text-center text-red-600">Không tìm thấy sự kiện.</div>;
@@ -63,6 +116,60 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
           </p>
         </div>
         <Link href="/dashboard/attendance" className="rounded-lg bg-indigo-600 px-4 py-2.5 text-white font-semibold hover:bg-indigo-700">Bảng điểm danh đầy đủ</Link>
+      </div>
+
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <h3 className="text-base font-bold text-gray-900 mb-1">Cấu hình GPS & bán kính cho phép (grace)</h3>
+        <p className="text-sm text-gray-600 mb-4">
+          Người tham gia phải ở trong bán kính grace (tính từ tọa độ sự kiện) và có sai số GPS không vượt ngưỡng mới được điểm danh vào/ra.
+        </p>
+        {settingsMessage && (
+          <div className="mb-3 p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm">{settingsMessage}</div>
+        )}
+        {settingsError && (
+          <div className="mb-3 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">{settingsError}</div>
+        )}
+        <form onSubmit={handleSaveSettings} className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <div className="space-y-1">
+            <label className="text-sm font-medium text-gray-900">Bán kính cho phép (grace) (m)</label>
+            <input
+              type="number"
+              min={1}
+              max={50000}
+              value={graceRadius}
+              onChange={(e) => setGraceRadius(e.target.value)}
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium text-gray-900">Ngưỡng sai số GPS (m)</label>
+            <input
+              type="number"
+              min={1}
+              max={1000}
+              value={gpsAccuracy}
+              onChange={(e) => setGpsAccuracy(e.target.value)}
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-sm text-gray-800">
+              <input
+                type="checkbox"
+                checked={requireGeofence}
+                onChange={(e) => setRequireGeofence(e.target.checked)}
+              />
+              Yêu cầu vùng cho phép
+            </label>
+            <button
+              type="submit"
+              disabled={savingSettings}
+              className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-white font-semibold hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {savingSettings ? "Đang lưu…" : "Lưu cấu hình"}
+            </button>
+          </div>
+        </form>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">

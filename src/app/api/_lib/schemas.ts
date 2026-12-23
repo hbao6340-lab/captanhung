@@ -22,42 +22,59 @@ export const paginationSchema = z.object({
   status: z.string().optional(),
 });
 
-export const createEventSchema = z.object({
+const customFieldInputSchema = z.object({
+  field_name: z.string().min(1),
+  field_type: z.enum(["text", "number", "dropdown", "radio", "checkbox", "date"]),
+  required: z.boolean().default(false),
+  options: z.string().optional(),
+  sort_order: z.coerce.number().int().default(0),
+});
+
+// Base shape without defaults so that partial updates do not overwrite
+// existing fields with defaults for keys the client did not send.
+const eventBaseShape = {
   title: z.string().min(1, "Vui lòng nhập tên sự kiện"),
   description: z.string().optional(),
   venue_name: z.string().optional(),
   venue_address: z.string().optional(),
   latitude: z.coerce.number().optional(),
   longitude: z.coerce.number().optional(),
-  geofence_radius_meters: z.coerce.number().int().positive().max(50000).default(100),
+  geofence_radius_meters: z.coerce.number().int().positive().max(50000),
   checkin_start_at: z.string().datetime({ offset: true }),
   checkin_end_at: z.string().datetime({ offset: true }),
   checkout_start_at: z.string().datetime({ offset: true }).optional(),
   checkout_end_at: z.string().datetime({ offset: true }).optional(),
-  timezone: z.string().default("Asia/Ho_Chi_Minh"),
-  access_type: z.enum(["PUBLIC", "ACCESS_CODE", "INVITATION_ONLY", "LOGIN_REQUIRED"]).default("PUBLIC"),
+  timezone: z.string(),
+  access_type: z.enum(["PUBLIC", "ACCESS_CODE", "INVITATION_ONLY", "LOGIN_REQUIRED"]),
   access_code: z.string().optional(),
-  require_login: z.boolean().default(false),
-  require_gps_checkin: z.boolean().default(true),
-  require_gps_checkout: z.boolean().default(true),
-  gps_accuracy_threshold_meters: z.coerce.number().int().positive().max(1000).default(20),
-  require_geofence: z.boolean().default(true),
-  require_checkout_evidence: z.enum(["NONE", "OPTIONAL", "MANDATORY"]).default("MANDATORY"),
-  allow_multiple_attendance: z.boolean().default(false),
+  require_login: z.boolean(),
+  require_gps_checkin: z.boolean(),
+  require_gps_checkout: z.boolean(),
+  gps_accuracy_threshold_meters: z.coerce.number().int().positive().max(1000),
+  require_geofence: z.boolean(),
+  require_checkout_evidence: z.enum(["NONE", "OPTIONAL", "MANDATORY"]),
+  allow_multiple_attendance: z.boolean(),
   max_attendance: z.coerce.number().int().positive().optional(),
   bannerImage: z.string().url("Vui lòng nhập URL ảnh banner").optional(),
-  custom_fields: z.array(
-    z.object({
-      field_name: z.string().min(1),
-      field_type: z.enum(["text", "number", "dropdown", "radio", "checkbox", "date"]),
-      required: z.boolean().default(false),
-      options: z.string().optional(),
-      sort_order: z.coerce.number().int().default(0),
-    })
-  ).default([]),
+  custom_fields: z.array(customFieldInputSchema),
+};
+
+export const createEventSchema = z.object({
+  ...eventBaseShape,
+  geofence_radius_meters: eventBaseShape.geofence_radius_meters.default(100),
+  timezone: eventBaseShape.timezone.default("Asia/Ho_Chi_Minh"),
+  access_type: eventBaseShape.access_type.default("PUBLIC"),
+  require_login: eventBaseShape.require_login.default(false),
+  require_gps_checkin: eventBaseShape.require_gps_checkin.default(true),
+  require_gps_checkout: eventBaseShape.require_gps_checkout.default(true),
+  gps_accuracy_threshold_meters: eventBaseShape.gps_accuracy_threshold_meters.default(20),
+  require_geofence: eventBaseShape.require_geofence.default(true),
+  require_checkout_evidence: eventBaseShape.require_checkout_evidence.default("MANDATORY"),
+  allow_multiple_attendance: eventBaseShape.allow_multiple_attendance.default(false),
+  custom_fields: eventBaseShape.custom_fields.default([]),
 });
 
-export const updateEventSchema = createEventSchema.partial();
+export const updateEventSchema = z.object(eventBaseShape).partial();
 
 export const checkInSchema = z.object({
   participant_name: z.string().min(1, "Vui lòng nhập họ và tên"),
