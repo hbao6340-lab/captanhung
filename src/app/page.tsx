@@ -227,7 +227,7 @@ export default function Home({ searchParams }: { searchParams?: { [key: string]:
             <img src="/brand/doan-logo.png" alt="" className="h-7 w-auto" />
           </div>
           <p className="text-xs text-slate-400">
-            Cảm hứng và Ý tưởng từ Thượng Uý Trần Tuấn Anh
+            Cảm hứng và Ý tưởng từ Thượng uý Trần Tuấn Anh
             <br />
             Ứng dụng được phát triển bởi Tổ chuyển đổi số Phường Tân Hưng @ 2026
           </p>

@@ -101,7 +101,7 @@ export default function LoginPage() {
         </p>
 
         <p className="mt-4 border-t border-white/10 pt-4 text-center text-[11px] text-slate-500">
-          Cảm hứng và Ý tưởng từ Thượng Uý Trần Tuấn Anh
+          Cảm hứng và Ý tưởng từ Thượng uý Trần Tuấn Anh
           <br />
           Ứng dụng được phát triển bởi Tổ chuyển đổi số Phường Tân Hưng @ 2026
         </p>
