@@ -101,7 +101,7 @@ export default function LoginPage() {
         </p>
 
         <p className="mt-4 border-t border-white/10 pt-4 text-center text-[11px] text-slate-500">
-          Thượng uý Trần Tuấn Anh - Bí thư Đoàn Công an Phường kết hợp với tổ công nghệ số Đoàn phường Tân Hưng thực hiện @2026
+          Thượng uý Trần Tuấn Anh - Bí thư Đoàn Công an Phường kết hợp với Tổ công nghệ số Đoàn phường Tân Hưng thực hiện @2026
         </p>
       </div>
     </div>
